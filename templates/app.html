@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--accent2:#ff6b35;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;--g-mint:#47ffb2;--g-nm:#8aff6b;--g-lp:#fff047;--g-mp:#ffb347;--g-hp:#ff6b35;--g-d:#ff4747;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(127,255,0,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(127,255,0,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:50;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.nav-center{display:flex;align-items:center;gap:20px;}
+.nav-center a{color:var(--muted);text-decoration:none;font-size:12px;transition:color 0.2s;display:inline-flex;align-items:center;gap:5px;}
+.nav-center a:hover{color:var(--text);}
+.nav-pro-badge{font-size:9px;background:rgba(127,255,0,0.15);border:1px solid rgba(127,255,0,0.35);color:var(--accent);padding:1px 5px;border-radius:4px;letter-spacing:1px;font-family:'Syne',sans-serif;font-weight:700;}
+@media(max-width:700px){.nav-center{display:none;}}
+.premium-badge{background:rgba(127,255,0,0.1);border:1px solid rgba(127,255,0,0.25);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;}
+.free-badge{background:rgba(128,128,144,0.1);border:1px solid var(--border);color:var(--muted);padding:4px 12px;border-radius:20px;font-size:10px;letter-spacing:1px;}
+.upgrade-btn{background:var(--accent);color:#080810;padding:8px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-decoration:none;text-transform:uppercase;}
+.logout-link{color:var(--muted);font-size:12px;text-decoration:none;}
+.logout-link:hover{color:var(--text);}
+
+/* User dropdown menu */
+.user-menu{position:relative;display:inline-flex;}
+.user-menu-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;}
+.user-menu-arrow{color:var(--muted);font-size:10px;transition:transform 0.2s;}
+.user-menu.open .user-menu-arrow{transform:rotate(180deg);}
+.user-dropdown{position:absolute;top:calc(100% + 10px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:180px;z-index:200;opacity:0;pointer-events:none;transform:translateY(-6px);transition:all 0.15s;overflow:hidden;}
+.user-menu.open .user-dropdown{opacity:1;pointer-events:all;transform:translateY(0);}
+.udrop-item{display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--muted);font-size:12px;text-decoration:none;transition:all 0.15s;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:'DM Mono',monospace;}
+.udrop-item:hover{color:var(--text);background:var(--surface2);}
+.udrop-sep{height:1px;background:var(--border);margin:4px 0;}
+.udrop-logout{color:#ff6b6b;}
+.udrop-logout:hover{background:rgba(255,71,71,0.08);color:#ff4747;}
+
+/* Profile modal */
+.profile-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
+.profile-overlay.open{display:flex;}
+.profile-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;width:100%;max-width:420px;position:relative;}
+.profile-close{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;transition:all 0.2s;}
+.profile-close:hover{color:var(--text);}
+.profile-hdr{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:24px;}
+.profile-row{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid rgba(36,36,58,0.8);}
+.profile-row:last-child{border-bottom:none;}
+.profile-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.profile-val{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--text);}
+.profile-timer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}
+.ptg-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.ptg-num{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.ptg-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+.ptg-block.urgent .ptg-num{color:#ff4747;}
+.ptg-block.warn .ptg-num{color:#ffa500;}
+
+/* Renewal warning banner */
+.renewal-banner{display:none;align-items:center;gap:14px;padding:12px 24px;margin:0;background:rgba(255,165,0,0.07);border-bottom:1px solid rgba(255,165,0,0.2);}
+.renewal-banner.urgent{background:rgba(255,71,71,0.07);border-bottom-color:rgba(255,71,71,0.25);}
+.renewal-banner.show{display:flex;}
+.renewal-banner-text{flex:1;font-size:12px;color:var(--text);font-family:'DM Mono',monospace;}
+.renewal-banner-text strong{color:#ffa500;}
+.renewal-banner.urgent .renewal-banner-text strong{color:#ff4747;}
+.renewal-banner-btn{background:var(--accent);color:#080810;padding:7px 16px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-decoration:none;text-transform:uppercase;white-space:nowrap;flex-shrink:0;}
+
+.app-wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:32px 32px 80px;}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:36px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;user-select:none;-webkit-user-select:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:12px 22px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;position:relative;top:1px;white-space:nowrap;flex-shrink:0;text-decoration:none;display:inline-flex;align-items:center;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-divider{width:1px;background:var(--border);margin:8px 4px;flex-shrink:0;}
+
+.section{display:none;} .section.active{display:block;}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--border);border-radius:16px;padding:56px 40px;text-align:center;cursor:pointer;transition:all 0.3s;background:var(--surface);position:relative;overflow:hidden;}
+.upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(127,255,0,0.05) 0%,transparent 70%);pointer-events:none;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(127,255,0,0.03);}
+.upload-icon{font-size:44px;margin-bottom:14px;display:block;}
+.upload-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px;}
+.upload-sub{color:var(--muted);font-size:12px;}
+input[type=file]{display:none;}
+
+/* Card pair upload (grader) */
+.card-pair-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;}
+.card-slot{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.card-slot-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.card-slot-label .req{color:var(--accent);font-size:13px;line-height:1;}
+.card-box{width:100%;aspect-ratio:5/7;border:2px dashed var(--border);border-radius:12px;background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:all 0.3s;overflow:hidden;position:relative;}
+.card-box:hover,.card-box.drag{border-color:var(--accent);background:rgba(127,255,0,0.04);}
+.card-box.filled{border-style:solid;border-color:var(--accent);}
+.card-box img{width:100%;height:100%;object-fit:cover;border-radius:10px;}
+.card-box .cb-icon{font-size:32px;pointer-events:none;}
+.card-box .cb-text{font-size:11px;color:var(--muted);text-align:center;line-height:1.4;padding:0 8px;pointer-events:none;}
+.card-box .cb-clear{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.75);border:none;color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;z-index:2;}
+.grade-require-note{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;}
+.grade-require-note span{color:var(--accent);font-weight:700;}
+#grade-counter{margin-bottom:14px;}
+.gc-bar{display:flex;align-items:center;gap:0;background:rgba(127,255,0,0.05);border:1px solid rgba(127,255,0,0.15);border-radius:12px;padding:0;overflow:hidden;}
+.gc-left{display:flex;align-items:center;gap:8px;padding:10px 14px;flex:1;min-width:0;}
+.gc-icon{font-size:14px;line-height:1;flex-shrink:0;}
+.gc-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+.gc-val{font-size:15px;font-weight:800;color:var(--accent);font-family:'Syne',sans-serif;letter-spacing:-0.3px;white-space:nowrap;transition:transform 0.15s ease;}
+.gc-val.bump{transform:scale(1.25);}
+.gc-val.gc-warn{color:#ff6b35;}.gc-val.gc-empty{color:#ff4747;}
+.gc-sep{width:1px;align-self:stretch;background:rgba(127,255,0,0.12);flex-shrink:0;}
+.gc-right{display:flex;align-items:center;gap:7px;padding:10px 14px;background:rgba(0,0,0,0.15);flex-shrink:0;}
+.gc-timer-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+.gc-timer{font-size:13px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace;letter-spacing:1px;white-space:nowrap;min-width:62px;text-shadow:0 0 8px rgba(127,255,0,0.35);}
+/* Listing batch slots */
+.listing-slot-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;}
+.listing-slot-block.has-front{border-color:rgba(127,255,0,0.25);}
+.listing-slot-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+
+/* Background tip block */
+.grade-tip{display:flex;align-items:center;gap:16px;background:rgba(127,255,0,0.03);border:1px solid rgba(127,255,0,0.13);border-left:3px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:16px;}
+.grade-tip-swatch{flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;}
+.tip-card-wrap{position:relative;transform:perspective(220px) rotateY(-18deg);filter:drop-shadow(0 6px 18px rgba(0,0,0,0.75));background:#2a2a3e;border-radius:7px;padding:6px;}
+.tip-card-img{width:46px;height:64px;object-fit:cover;border-radius:3px;display:block;}
+.tip-card-edge{display:none;}
+.grade-tip-body{flex:1;min-width:0;}
+.grade-tip-label{font-family:'Syne',sans-serif;font-size:9px;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;margin-bottom:5px;}
+.grade-tip-body p{font-size:12px;color:var(--muted);line-height:1.6;margin:0;}
+.grade-tip-body strong{color:#d8d8d8;}
+
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin:16px 0;}
+.thumb{aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:1px solid var(--border);position:relative;}
+.thumb img{width:100%;height:100%;object-fit:cover;}
+.thumb button{position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.75);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:10px;}
+
+.scan-btn{width:100%;padding:17px;background:var(--accent);color:#080810;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:14px;transition:all 0.2s;}
+.scan-btn:hover{background:#a0ff40;box-shadow:0 8px 30px rgba(127,255,0,0.25);}
+.scan-btn:disabled{opacity:0.35;cursor:not-allowed;box-shadow:none;}
+
+.loading{text-align:center;padding:48px;display:none;}
+.loading.on{display:block;}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 18px;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+
+/* Results */
+.results{margin-top:28px;}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:18px;animation:up 0.35s ease forwards;}
+@keyframes up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.result-inner{display:grid;grid-template-columns:150px 1fr;}
+.result-img{width:150px;background:var(--surface2);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.result-img img{width:100%;height:100%;object-fit:cover;}
+.result-body{padding:24px;}
+.result-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+.card-name{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;line-height:1.2;}
+.card-meta{color:var(--muted);font-size:12px;margin-top:4px;}
+.price-block{text-align:right;}
+.price-val{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.price-lbl{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.psa-ring{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;border:3px solid currentColor;margin-right:14px;flex-shrink:0;}
+.cond-pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px;}
+.cm{background:rgba(71,255,178,.12);color:var(--g-mint);}
+.cnm{background:rgba(138,255,107,.12);color:var(--g-nm);}
+.clp{background:rgba(255,240,71,.12);color:var(--g-lp);}
+.cmp{background:rgba(255,179,71,.12);color:var(--g-mp);}
+.chp{background:rgba(255,107,53,.12);color:var(--g-hp);}
+.cd{background:rgba(255,71,71,.12);color:var(--g-d);}
+.grade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px;}
+.gi{background:var(--surface2);border-radius:8px;padding:12px;}
+.gi-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;}
+.gi-val{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+
+/* Listing */
+.title-box{background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:14px;}
+.box-lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.box-val{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
+.desc-box{background:var(--surface2);border-radius:10px;padding:16px;font-size:13px;line-height:1.75;color:#c0c0d8;margin-bottom:14px;white-space:pre-wrap;}
+.kw-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.kw{background:rgba(127,255,0,.07);border:1px solid rgba(127,255,0,.18);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:11px;letter-spacing:1px;}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.act-btn{padding:10px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all 0.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.ebay-btn{background:#e53238;color:#fff;}
+.ebay-btn:hover{background:#ff3a40;}
+.copy-btn{background:rgba(127,255,0,.1);border:1px solid rgba(127,255,0,.2);color:var(--accent);}
+.copy-btn:hover{background:rgba(127,255,0,.2);}
+.mkt-btn{background:var(--accent);color:#080810;}
+.mkt-btn:hover{background:#a0ff40;}
+.mkt-btn-locked{background:var(--surface2);border:1px solid var(--border);color:var(--muted);cursor:default;}
+
+/* Premium wall */
+.premium-wall{background:var(--surface);border:1px solid rgba(127,255,0,0.2);border-radius:12px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;flex-wrap:wrap;}
+.pw-text{font-size:13px;color:var(--muted);}
+.pw-text strong{color:var(--text);}
+.pw-btn{background:var(--accent);color:#080810;padding:10px 22px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;}
+
+/* History */
+.hist-table{width:100%;border-collapse:collapse;font-size:13px;}
+.hist-table th{text-align:left;padding:12px 14px;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border);font-weight:400;}
+.hist-table td{padding:13px 14px;border-bottom:1px solid rgba(36,36,58,0.5);vertical-align:middle;}
+.hist-table tr:hover td{background:rgba(255,255,255,0.015);}
+.hist-card{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(36,36,58,0.5);}
+.hist-card:last-child{border-bottom:none;}
+.hist-card-left{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
+.hist-card-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-card-meta{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.hist-card-grade{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;}
+.hist-card-price{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.mode-g{background:rgba(71,255,178,.1);color:var(--success);padding:3px 9px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.mode-l{background:rgba(255,107,53,.1);color:var(--accent2);padding:3px 9px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.clear-btn{padding:9px 18px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-bottom:18px;transition:all 0.2s;}
+.clear-btn:hover{border-color:#ff4747;color:#ff4747;}
+.empty{text-align:center;padding:70px 20px;color:var(--muted);}
+.empty-icon{font-size:44px;margin-bottom:14px;}
+.empty-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 20px;font-size:13px;z-index:9999;transform:translateY(60px);opacity:0;transition:all 0.3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--success);color:var(--success);}
+.toast.err{border-color:#ff4747;color:#ff4747;}
+
+/* Pro gate */
+.pro-gate{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 40px;background:var(--surface);border:1px solid rgba(127,255,0,0.15);border-radius:20px;position:relative;overflow:hidden;}
+.pro-gate::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(127,255,0,0.06) 0%,transparent 65%);pointer-events:none;}
+.pro-gate.show{display:flex;}
+.pro-gate-lock{width:64px;height:64px;border-radius:50%;background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:24px;font-size:26px;}
+.pro-gate-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.25);border-radius:20px;padding:4px 14px;font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700;}
+.pro-gate-chip-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+.pro-gate h3{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;}
+.pro-gate p{color:var(--muted);font-size:14px;line-height:1.7;max-width:420px;margin-bottom:32px;}
+.pro-gate-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.pro-gate-btn{background:var(--accent);color:#080810;padding:14px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:all 0.2s;display:inline-block;}
+.pro-gate-btn:hover{background:#a0ff40;transform:translateY(-1px);}
+.pro-gate-ghost{background:transparent;border:1px solid var(--border);color:var(--text);padding:14px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:all 0.2s;display:inline-block;}
+.pro-gate-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+@media(max-width:700px){
+  nav{padding:12px 16px;}
+  .nav-center{display:none;}
+  .upgrade-btn{display:none;}
+  .app-wrap{padding:20px 14px 60px;}
+  .tabs{margin-bottom:24px;}
+  .tab{padding:10px 14px;font-size:10px;letter-spacing:1.5px;}
+  .result-inner{grid-template-columns:1fr;}
+  .result-img{width:100%;height:auto;min-height:120px;flex-direction:row;gap:8px;padding:12px;}
+  .result-img div{flex:1;}
+  .result-img img{border-radius:6px;}
+  .result-body{padding:16px;}
+  .result-header{flex-direction:column;gap:10px;align-items:flex-start;}
+  .price-block{text-align:left;}
+  .price-val{font-size:18px;}
+  .card-name{font-size:16px;}
+  .grade-grid{grid-template-columns:1fr 1fr;}
+  .gi-val{font-size:12px;}
+  .pro-gate{padding:36px 16px;}
+  .pro-gate h3{font-size:18px;}
+  .card-pair-row{gap:10px;}
+  .grade-tip{gap:10px;padding:12px;}
+  .grade-tip-swatch{width:54px;height:72px;}
+  .tip-card-img{width:36px;height:50px;}
+  .grade-tip-body p{font-size:11px;}
+  .actions{flex-direction:column;}
+  .act-btn{width:100%;justify-content:center;}
+  .premium-wall{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<div class="renewal-banner" id="renewal-banner">
+  <div class="renewal-banner-text"><strong id="renewal-banner-msg"></strong></div>
+  <a href="/payment" class="renewal-banner-btn">Renew Now</a>
+</div>
+
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <div class="nav-center">
+    <a href="/radar">Radar <span class="nav-pro-badge">PRO</span></a>
+    <a href="/marketplace">Marketplace <span class="nav-pro-badge">PRO</span></a>
+    <a href="/price-check">Price Check</a>
+    <a href="#" onclick="switchTab('listing',this);return false;">Listings</a>
+  </div>
+  <div class="nav-right">
+    <a href="/pricing" id="upgrade-btn" class="upgrade-btn">Upgrade $4.99 USD/mo</a>
+    <div class="user-menu" id="user-menu">
+      <button class="user-menu-btn" onclick="toggleUserMenu()">
+        <span id="plan-badge" class="free-badge">FREE</span>
+        <span class="user-menu-arrow">▾</span>
+      </button>
+      <div class="user-dropdown" id="user-dropdown">
+        <button class="udrop-item" onclick="openProfile();closeUserMenu()">◈ My Profile</button>
+        <div class="udrop-sep"></div>
+        <a href="/auth/logout" class="udrop-item udrop-logout">↩ Log out</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Profile Modal -->
+<div class="profile-overlay" id="profile-overlay" onclick="if(event.target===this)closeProfile()">
+  <div class="profile-box">
+    <button class="profile-close" onclick="closeProfile()">✕</button>
+    <div class="profile-hdr">◈ My Profile</div>
+    <div class="profile-row">
+      <div class="profile-lbl">Email</div>
+      <div class="profile-val" id="prof-email">—</div>
+    </div>
+    <div class="profile-row">
+      <div class="profile-lbl">Account Number</div>
+      <div class="profile-val" id="prof-acct" style="font-family:'DM Mono',monospace;letter-spacing:2px;color:var(--accent);">—</div>
+    </div>
+    <div class="profile-row">
+      <div class="profile-lbl">Membership</div>
+      <div class="profile-val" id="prof-plan">—</div>
+    </div>
+    <div class="profile-row" id="prof-timer-row" style="display:none">
+      <div class="profile-lbl">Time Remaining on Membership</div>
+      <div class="profile-timer-grid">
+        <div class="ptg-block" id="ptg-months">
+          <div class="ptg-num" id="ptg-months-num">0</div>
+          <div class="ptg-lbl">Months</div>
+        </div>
+        <div class="ptg-block" id="ptg-days">
+          <div class="ptg-num" id="ptg-days-num">0</div>
+          <div class="ptg-lbl">Days</div>
+        </div>
+        <div class="ptg-block" id="ptg-hours">
+          <div class="ptg-num" id="ptg-hours-num">0</div>
+          <div class="ptg-lbl">Hours</div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-row" id="prof-since-row" style="display:none">
+      <div class="profile-lbl">Member Since</div>
+      <div class="profile-val" id="prof-since">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="app-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('grade',this)">⬡ Card Grading</button>
+    <button class="tab" onclick="switchTab('listing',this)">◈ Listing Generator</button>
+    <button class="tab" onclick="switchTab('history',this);loadHistory()">◎ History</button>
+    <div class="tab-divider"></div>
+    <a class="tab" href="/radar">◈ Market Radar</a>
+    <a class="tab" href="/price-check">◎ Price Check</a>
+    <a class="tab" href="/inventory">◎ My Inventory</a>
+  </div>
+
+  <!-- GRADING -->
+  <div id="sec-grade" class="section active">
+    <!-- Pro gate (shown to free users) -->
+    <div class="pro-gate" id="grade-pro-gate">
+      <div class="pro-gate-lock">🔒</div>
+      <div class="pro-gate-chip"><div class="pro-gate-chip-dot"></div>Pro Members Only</div>
+      <h3>AI Card Grading</h3>
+      <p>Upload any Pokémon card and our Gemini AI analyzes corners, edges, surface quality, centering, and holo damage to produce a precise PSA-style grade from 1–10. Available exclusively for Pro members.</p>
+      <div class="pro-gate-actions">
+        <a href="/pricing" class="pro-gate-btn">Upgrade to Pro</a>
+        <a href="/pricing" class="pro-gate-ghost">See Pricing</a>
+      </div>
+    </div>
+    <!-- Grading UI (shown to pro users) -->
+    <div id="grade-tool" style="display:none">
+      <p class="grade-require-note">Upload both sides of the card — <span>FRONT &amp; BACK required</span></p>
+
+      <div class="grade-tip">
+        <div class="grade-tip-swatch">
+          <div class="tip-card-wrap">
+            <img class="tip-card-img" src="https://images.pokemontcg.io/base1/4_hires.png" alt="Pokémon card">
+            <div class="tip-card-edge"></div>
+          </div>
+        </div>
+        <div class="grade-tip-body">
+          <div class="grade-tip-label">Grading Tip</div>
+          <p>For best results, place your card on a <strong>light gray background</strong> or <strong>Bristol board</strong> before photographing. The neutral surface gives the AI clear contrast to accurately read edges, corners, and centering on both sides.</p>
+        </div>
+      </div>
+
+      <!-- Grade counter (premium users only) -->
+      <div id="grade-counter">
+        <div class="gc-bar">
+          <div class="gc-left">
+            <span class="gc-icon">⚡</span>
+            <span class="gc-lbl">Remaining Grades</span>
+            <span class="gc-val" id="gc-val">--/--</span>
+          </div>
+          <div class="gc-sep"></div>
+          <div class="gc-right">
+            <span class="gc-timer-lbl">Resets In</span>
+            <span class="gc-timer" id="gc-timer">--:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-pair-row">
+        <!-- FRONT -->
+        <div class="card-slot">
+          <div class="card-slot-label">Front <span class="req">*</span></div>
+          <div class="card-box" id="cb-front"
+            onclick="document.getElementById('gi-front').click()"
+            ondragover="cardDrag(event,'cb-front')" ondragleave="cardUndrag('cb-front')" ondrop="cardDrop(event,'front')">
+            <span class="cb-icon">⬡</span>
+            <div class="cb-text">Click or drop<br>front image</div>
+          </div>
+          <input type="file" id="gi-front" accept="image/*" onchange="setGradeSide('front',this.files[0])">
+        </div>
+        <!-- BACK -->
+        <div class="card-slot">
+          <div class="card-slot-label">Back <span class="req">*</span></div>
+          <div class="card-box" id="cb-back"
+            onclick="document.getElementById('gi-back').click()"
+            ondragover="cardDrag(event,'cb-back')" ondragleave="cardUndrag('cb-back')" ondrop="cardDrop(event,'back')">
+            <span class="cb-icon">⬡</span>
+            <div class="cb-text">Click or drop<br>back image</div>
+          </div>
+          <input type="file" id="gi-back" accept="image/*" onchange="setGradeSide('back',this.files[0])">
+        </div>
+      </div>
+      <button class="scan-btn" id="gb" onclick="runGrade()" disabled>ANALYZE CARDS</button>
+      <div class="loading" id="gl"><div class="spinner"></div><div class="loading-text">ANALYZING WITH GEMINI AI...</div></div>
+      <div class="results" id="gr"></div>
+    </div>
+  </div>
+
+  <!-- LISTING -->
+  <div id="sec-listing" class="section">
+    <p class="grade-require-note" id="listing-note">Upload your card — <span>FRONT required · BACK optional</span></p>
+    <div id="listing-slots-container">
+      <!-- Card 1 -->
+      <div class="listing-slot-block" id="ls-0">
+        <div class="listing-slot-title">◈ Card 1</div>
+        <div class="card-pair-row">
+          <div class="card-slot">
+            <div class="card-slot-label">Front <span class="req">*</span></div>
+            <div class="card-box" id="lcb-front-0" onclick="document.getElementById('li-front-0').click()" ondragover="lDrag(event,'lcb-front-0')" ondragleave="lUndrag('lcb-front-0')" ondrop="lDrop(event,0,'front')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>front image</div>
+            </div>
+            <input type="file" id="li-front-0" accept="image/*" onchange="setListingSlot(0,'front',this.files[0])">
+          </div>
+          <div class="card-slot">
+            <div class="card-slot-label">Back</div>
+            <div class="card-box" id="lcb-back-0" onclick="document.getElementById('li-back-0').click()" ondragover="lDrag(event,'lcb-back-0')" ondragleave="lUndrag('lcb-back-0')" ondrop="lDrop(event,0,'back')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>back image</div>
+            </div>
+            <input type="file" id="li-back-0" accept="image/*" onchange="setListingSlot(0,'back',this.files[0])">
+          </div>
+        </div>
+      </div>
+      <!-- Free upgrade nudge (hidden for premium) -->
+      <div id="listing-free-gate" style="display:none;margin:10px 0 4px;padding:14px 18px;background:rgba(127,255,0,0.04);border:1px solid rgba(127,255,0,0.15);border-radius:12px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;color:var(--muted);">Batch generate up to <strong style="color:var(--text);">4 listings at once</strong> with Premium</div>
+        <a href="/pricing" style="background:var(--accent);color:#080810;padding:7px 16px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;letter-spacing:1.5px;text-decoration:none;white-space:nowrap;">UPGRADE</a>
+      </div>
+      <!-- Card 2 -->
+      <div class="listing-slot-block listing-extra" id="ls-1" style="display:none;">
+        <div class="listing-slot-title">◈ Card 2</div>
+        <div class="card-pair-row">
+          <div class="card-slot">
+            <div class="card-slot-label">Front <span class="req">*</span></div>
+            <div class="card-box" id="lcb-front-1" onclick="document.getElementById('li-front-1').click()" ondragover="lDrag(event,'lcb-front-1')" ondragleave="lUndrag('lcb-front-1')" ondrop="lDrop(event,1,'front')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>front image</div>
+            </div>
+            <input type="file" id="li-front-1" accept="image/*" onchange="setListingSlot(1,'front',this.files[0])">
+          </div>
+          <div class="card-slot">
+            <div class="card-slot-label">Back</div>
+            <div class="card-box" id="lcb-back-1" onclick="document.getElementById('li-back-1').click()" ondragover="lDrag(event,'lcb-back-1')" ondragleave="lUndrag('lcb-back-1')" ondrop="lDrop(event,1,'back')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>back image</div>
+            </div>
+            <input type="file" id="li-back-1" accept="image/*" onchange="setListingSlot(1,'back',this.files[0])">
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="listing-slot-block listing-extra" id="ls-2" style="display:none;">
+        <div class="listing-slot-title">◈ Card 3</div>
+        <div class="card-pair-row">
+          <div class="card-slot">
+            <div class="card-slot-label">Front <span class="req">*</span></div>
+            <div class="card-box" id="lcb-front-2" onclick="document.getElementById('li-front-2').click()" ondragover="lDrag(event,'lcb-front-2')" ondragleave="lUndrag('lcb-front-2')" ondrop="lDrop(event,2,'front')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>front image</div>
+            </div>
+            <input type="file" id="li-front-2" accept="image/*" onchange="setListingSlot(2,'front',this.files[0])">
+          </div>
+          <div class="card-slot">
+            <div class="card-slot-label">Back</div>
+            <div class="card-box" id="lcb-back-2" onclick="document.getElementById('li-back-2').click()" ondragover="lDrag(event,'lcb-back-2')" ondragleave="lUndrag('lcb-back-2')" ondrop="lDrop(event,2,'back')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>back image</div>
+            </div>
+            <input type="file" id="li-back-2" accept="image/*" onchange="setListingSlot(2,'back',this.files[0])">
+          </div>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="listing-slot-block listing-extra" id="ls-3" style="display:none;">
+        <div class="listing-slot-title">◈ Card 4</div>
+        <div class="card-pair-row">
+          <div class="card-slot">
+            <div class="card-slot-label">Front <span class="req">*</span></div>
+            <div class="card-box" id="lcb-front-3" onclick="document.getElementById('li-front-3').click()" ondragover="lDrag(event,'lcb-front-3')" ondragleave="lUndrag('lcb-front-3')" ondrop="lDrop(event,3,'front')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>front image</div>
+            </div>
+            <input type="file" id="li-front-3" accept="image/*" onchange="setListingSlot(3,'front',this.files[0])">
+          </div>
+          <div class="card-slot">
+            <div class="card-slot-label">Back</div>
+            <div class="card-box" id="lcb-back-3" onclick="document.getElementById('li-back-3').click()" ondragover="lDrag(event,'lcb-back-3')" ondragleave="lUndrag('lcb-back-3')" ondrop="lDrop(event,3,'back')">
+              <span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>back image</div>
+            </div>
+            <input type="file" id="li-back-3" accept="image/*" onchange="setListingSlot(3,'back',this.files[0])">
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="scan-btn" id="lb" onclick="runListing()" disabled>GENERATE LISTINGS</button>
+    <div class="loading" id="ll"><div class="spinner"></div><div class="loading-text">GENERATING LISTINGS WITH GEMINI AI...</div></div>
+    <div class="results" id="lr"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="sec-history" class="section">
+    <button class="clear-btn" onclick="clearHistory()">✕ Clear History</button>
+    <div id="hist"></div>
+    <div id="hist-pages" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:20px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const listingSlots=[{front:null,back:null},{front:null,back:null},{front:null,back:null},{front:null,back:null}];
+let gradeFront=null, gradeBack=null;
+let isPremium=false;
+let listingResults=[];
+let historyData=[];
+let histPage=1;
+const HIST_PER_PAGE=25;
+
+function renderPager(containerId, currentPage, total, perPage, goFn){
+  const pages=Math.ceil(total/perPage);
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  if(pages<=1){el.innerHTML='';return;}
+  let html='';
+  for(let i=1;i<=pages;i++){
+    const active=i===currentPage;
+    html+=`<button onclick="${goFn}(${i})" style="
+      padding:8px 14px;border-radius:8px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;
+      border:1px solid ${active?'var(--accent)':'var(--border)'};
+      background:${active?'var(--accent)':'transparent'};
+      color:${active?'#080810':'var(--muted)'};
+      font-weight:${active?'700':'400'};
+      transition:all 0.15s;
+    ">${i}</button>`;
+  }
+  el.innerHTML=html;
+}
+
+let _gcInterval = null;
+let _gradeLimit = 15;
+let _lastRemaining = null;
+
+// Compute milliseconds until next midnight EST — runs client-side, no API needed
+function _msUntilMidnightEST() {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false
+    }).formatToParts(now);
+    let h = parseInt(parts.find(p => p.type === 'hour').value);
+    const m = parseInt(parts.find(p => p.type === 'minute').value);
+    const s = parseInt(parts.find(p => p.type === 'second').value);
+    if (h === 24) h = 0;
+    const secsPast = h * 3600 + m * 60 + s;
+    return (86400 - secsPast) * 1000;
+  } catch(e) {
+    // Fallback: simple UTC-5 offset
+    const estMs = now.getTime() - (5 * 3600000);
+    const secsPast = Math.floor((estMs % 86400000) / 1000);
+    return (86400 - secsPast) * 1000;
+  }
+}
+
+// Start the always-on countdown clock immediately (no API needed)
+function _startResetClock(overrideResetMs) {
+  if (_gcInterval) clearInterval(_gcInterval);
+  const resetAt = Date.now() + (overrideResetMs !== undefined ? overrideResetMs : _msUntilMidnightEST());
+  function tick() {
+    const diff = Math.max(0, resetAt - Date.now());
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const el = document.getElementById('gc-timer');
+    if (el) el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (diff === 0) clearInterval(_gcInterval);
+  }
+  tick();
+  _gcInterval = setInterval(tick, 1000);
+}
+
+// Update just the grade count — clock keeps ticking independently
+function updateGradeCounter(remaining, resetIso, limit) {
+  if (limit) _gradeLimit = limit;
+  const valEl = document.getElementById('gc-val');
+  if (!valEl) return;
+  valEl.textContent = `${remaining}/${_gradeLimit}`;
+  valEl.className = 'gc-val' + (remaining === 0 ? ' gc-empty' : remaining <= 3 ? ' gc-warn' : '');
+  // Bump animation when count changes
+  if (_lastRemaining !== null && remaining !== _lastRemaining) {
+    valEl.classList.add('bump');
+    setTimeout(() => valEl.classList.remove('bump'), 200);
+  }
+  _lastRemaining = remaining;
+  // Sync clock with server's precise reset time
+  if (resetIso) {
+    const serverMs = new Date(resetIso) - Date.now();
+    if (serverMs > 0) _startResetClock(serverMs);
+  }
+}
+
+// Kick off clock immediately on load — no API call needed
+_startResetClock();
+
+// ── User dropdown ──────────────────────────────────────────────────────────
+function toggleUserMenu(){
+  document.getElementById('user-menu').classList.toggle('open');
+}
+function closeUserMenu(){
+  document.getElementById('user-menu').classList.remove('open');
+}
+document.addEventListener('click', e=>{
+  const m = document.getElementById('user-menu');
+  if(m && !m.contains(e.target)) m.classList.remove('open');
+});
+
+// ── Profile modal ──────────────────────────────────────────────────────────
+let _profileData = null;
+let _profileInterval = null;
+function openProfile(){
+  document.getElementById('profile-overlay').classList.add('open');
+  renderProfile();
+}
+function closeProfile(){
+  document.getElementById('profile-overlay').classList.remove('open');
+  if(_profileInterval){ clearInterval(_profileInterval); _profileInterval=null; }
+}
+function renderProfile(){
+  const u = _profileData;
+  if(!u) return;
+  document.getElementById('prof-email').textContent = u.email || '—';
+  document.getElementById('prof-acct').textContent = u.account_number || '—';
+  const planEl = document.getElementById('prof-plan');
+  if(u.is_permanent_premium){
+    planEl.innerHTML = '<span style="color:var(--accent);font-weight:700">PRO FOREVER ◈</span>';
+    document.getElementById('prof-timer-row').style.display='none';
+  } else if(u.is_premium && u.premium_expires_at){
+    planEl.innerHTML = '<span style="color:var(--success)">PRO MEMBER</span>';
+    document.getElementById('prof-timer-row').style.display='block';
+    startProfileTimer(new Date(u.premium_expires_at));
+  } else {
+    planEl.innerHTML = '<span style="color:var(--muted)">Free Account</span>';
+    document.getElementById('prof-timer-row').style.display='none';
+  }
+  if(u.premium_activated_at){
+    document.getElementById('prof-since-row').style.display='block';
+    const d = new Date(u.premium_activated_at);
+    document.getElementById('prof-since').textContent = d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  }
+}
+function startProfileTimer(expiry){
+  if(_profileInterval) clearInterval(_profileInterval);
+  function tick(){
+    const now = Date.now();
+    const diff = expiry - now;
+    if(diff <= 0){
+      ['ptg-months-num','ptg-days-num','ptg-hours-num'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='0'; });
+      clearInterval(_profileInterval);
+      return;
+    }
+    const totalHours = Math.floor(diff / 3600000);
+    const months = Math.floor(totalHours / (24 * 30));
+    const days   = Math.floor((totalHours % (24 * 30)) / 24);
+    const hours  = totalHours % 24;
+    document.getElementById('ptg-months-num').textContent = months;
+    document.getElementById('ptg-days-num').textContent   = days;
+    document.getElementById('ptg-hours-num').textContent  = hours;
+    // Color urgent states
+    const urgentClass = totalHours <= 24 ? 'urgent' : totalHours <= 72 ? 'warn' : '';
+    ['ptg-months','ptg-days','ptg-hours'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){ el.className='ptg-block'+(urgentClass?' '+urgentClass:''); }
+    });
+  }
+  tick();
+  _profileInterval = setInterval(tick, 60000);
+}
+
+// ── Renewal warning banner ─────────────────────────────────────────────────
+function checkRenewalBanner(u){
+  if(u.is_permanent_premium || !u.is_premium || !u.premium_expires_at) return;
+  const hrs = u.hours_remaining;
+  if(hrs == null) return;
+  const banner = document.getElementById('renewal-banner');
+  const msg    = document.getElementById('renewal-banner-msg');
+  if(!banner || !msg) return;
+  if(hrs <= 24){
+    msg.textContent = `⚠ Your Pro membership expires in ${hrs} hour${hrs!==1?'s':''} — renew now to keep grading.`;
+    banner.className = 'renewal-banner urgent show';
+  } else if(hrs <= 72){
+    const days = Math.ceil(hrs/24);
+    msg.textContent = `Your Pro membership expires in ${days} day${days!==1?'s':''}.`;
+    banner.className = 'renewal-banner show';
+  }
+}
+
+// Load user status
+(async()=>{
+  const r=await fetch('/api/me');
+  const u=await r.json();
+  _profileData = u;
+  isPremium=u.is_premium;
+  if(isPremium){
+    document.getElementById('plan-badge').className='premium-badge';
+    document.getElementById('plan-badge').textContent='PRO';
+    document.getElementById('upgrade-btn').style.display='none';
+    document.getElementById('grade-pro-gate').classList.remove('show');
+    document.getElementById('grade-tool').style.display='block';
+    document.querySelectorAll('.listing-extra').forEach(el=>el.style.display='');
+    document.getElementById('listing-free-gate').style.display='none';
+    document.getElementById('listing-note').innerHTML='Upload up to 4 cards — <span>FRONT required · BACK optional</span>';
+    if(u.reset_iso != null) updateGradeCounter(u.grades_remaining ?? 15, u.reset_iso, u.grades_limit);
+    checkRenewalBanner(u);
+  } else {
+    document.getElementById('grade-pro-gate').classList.add('show');
+    document.getElementById('grade-tool').style.display='none';
+    document.querySelectorAll('.listing-extra').forEach(el=>el.style.display='none');
+    document.getElementById('listing-free-gate').style.display='flex';
+    document.getElementById('listing-note').innerHTML='Upload your card — <span>FRONT required · BACK optional</span>';
+  }
+  if(location.search.includes('upgraded=1')) toast('Welcome to Premium!','ok');
+})();
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-'+id).classList.add('active');
+}
+
+/* ── Card-pair grader upload ── */
+function cardDrag(e,id){e.preventDefault();document.getElementById(id).classList.add('drag');}
+function cardUndrag(id){document.getElementById(id).classList.remove('drag');}
+function cardDrop(e,side){e.preventDefault();cardUndrag('cb-'+side);const f=e.dataTransfer.files[0];if(f)setGradeSide(side,f);}
+
+function setGradeSide(side,file){
+  if(!file)return;
+  if(side==='front') gradeFront=file; else gradeBack=file;
+  const box=document.getElementById('cb-'+side);
+  const url=URL.createObjectURL(file);
+  box.innerHTML=`<img src="${url}"><button class="cb-clear" onclick="clearGradeSide(event,'${side}')">✕</button>`;
+  box.classList.add('filled');
+  document.getElementById('gb').disabled=!(gradeFront&&gradeBack);
+}
+
+function clearGradeSide(e,side){
+  e.stopPropagation();
+  if(side==='front') gradeFront=null; else gradeBack=null;
+  const box=document.getElementById('cb-'+side);
+  box.innerHTML=`<span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>${side} image</div>`;
+  box.classList.remove('filled');
+  document.getElementById('gi-'+side).value='';
+  document.getElementById('gb').disabled=true;
+}
+
+/* ── Listing batch slots ── */
+function lDrag(e,id){e.preventDefault();document.getElementById(id).classList.add('drag');}
+function lUndrag(id){document.getElementById(id).classList.remove('drag');}
+function lDrop(e,idx,side){e.preventDefault();lUndrag('lcb-'+side+'-'+idx);const f=e.dataTransfer.files[0];if(f)setListingSlot(idx,side,f);}
+
+function setListingSlot(idx,side,file){
+  if(!file)return;
+  listingSlots[idx][side]=file;
+  const box=document.getElementById('lcb-'+side+'-'+idx);
+  const url=URL.createObjectURL(file);
+  box.innerHTML=`<img src="${url}"><button class="cb-clear" onclick="clearListingSlot(event,${idx},'${side}')">✕</button>`;
+  box.classList.add('filled');
+  if(side==='front') document.getElementById('ls-'+idx).classList.add('has-front');
+  updateListingBtn();
+}
+
+function clearListingSlot(e,idx,side){
+  e.stopPropagation();
+  listingSlots[idx][side]=null;
+  const box=document.getElementById('lcb-'+side+'-'+idx);
+  const label=side==='front'?'front image':'back image';
+  box.innerHTML=`<span class="cb-icon">⬡</span><div class="cb-text">Click or drop<br>${label}</div>`;
+  box.classList.remove('filled');
+  document.getElementById('li-'+side+'-'+idx).value='';
+  if(side==='front') document.getElementById('ls-'+idx).classList.remove('has-front');
+  updateListingBtn();
+}
+
+function updateListingBtn(){
+  document.getElementById('lb').disabled=!listingSlots.some(s=>s.front!==null);
+}
+
+async function runGrade(){
+  if(!gradeFront||!gradeBack){toast('Upload both front and back images first','err');return;}
+  document.getElementById('gb').disabled=true;
+  document.getElementById('gl').classList.add('on');
+  document.getElementById('gr').innerHTML='';
+  const fd=new FormData();
+  fd.append('front',gradeFront);
+  fd.append('back',gradeBack);
+  try{
+    const res=await fetch('/api/grade',{method:'POST',body:fd});
+    const d=await res.json();
+    if(d.success){
+      renderGrade(d.results,[gradeFront,gradeBack]);
+      const r=d.results[0];
+      if(r && r.reset_iso != null) updateGradeCounter(r.grades_remaining ?? 0, r.reset_iso, _gradeLimit);
+    } else if(d.grade_limit){
+      if(d.reset_iso != null) updateGradeCounter(0, d.reset_iso, _gradeLimit);
+      document.getElementById('gr').innerHTML=`<div style="background:rgba(255,71,71,0.07);border:1px solid rgba(255,71,71,0.3);border-radius:16px;padding:28px 24px;text-align:center;margin-top:16px;">
+        <div style="font-size:36px;margin-bottom:12px;">🚫</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#ff4747;margin-bottom:10px;">Daily Grade Limit Reached</div>
+        <div style="font-size:13px;color:var(--muted);max-width:380px;margin:0 auto;">You've used all 15 of your daily AI grades. They reset automatically at midnight EST — check the timer above for the exact countdown.</div>
+      </div>`;
+    } else if(d.blurry){
+      document.getElementById('gr').innerHTML=`<div style="background:rgba(255,165,0,0.07);border:1px solid rgba(255,165,0,0.35);border-radius:16px;padding:32px 24px;text-align:center;margin-top:16px;">
+        <div style="font-size:42px;margin-bottom:14px;">📷</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#ffa500;margin-bottom:8px;letter-spacing:-0.3px;">Image Blurry · Please Try Again</div>
+        <div style="font-size:13px;color:var(--muted);max-width:400px;margin:0 auto 22px;">The grader couldn't read your card clearly enough for an accurate result. Retake both photos using the tips below.</div>
+        <table style="width:100%;max-width:480px;margin:0 auto;border-collapse:collapse;text-align:left;">
+          <thead><tr><th style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border);">Fix</th><th style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--border);">What to do</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:9px 10px;font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">Lighting</td><td style="padding:9px 10px;font-size:12px;color:var(--text);">Turn on your flash, or shoot near a bright window</td></tr>
+            <tr style="background:rgba(255,255,255,0.02)"><td style="padding:9px 10px;font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">Steady hand</td><td style="padding:9px 10px;font-size:12px;color:var(--text);">Rest your phone on a flat surface — motion blur is the #1 cause</td></tr>
+            <tr><td style="padding:9px 10px;font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">Distance</td><td style="padding:9px 10px;font-size:12px;color:var(--text);">Hold 8–12 inches above the card so it fills most of the frame</td></tr>
+            <tr style="background:rgba(255,255,255,0.02)"><td style="padding:9px 10px;font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">Background</td><td style="padding:9px 10px;font-size:12px;color:var(--text);">Plain light-gray or white surface for sharp edge contrast</td></tr>
+            <tr><td style="padding:9px 10px;font-size:12px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">Tap to focus</td><td style="padding:9px 10px;font-size:12px;color:var(--text);">Tap the card on screen before shooting to lock autofocus</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+    } else {
+      toast('Error: '+d.error,'err');
+    }
+  }catch(e){toast('Network error','err');}
+  document.getElementById('gl').classList.remove('on');
+  document.getElementById('gb').disabled=!(gradeFront&&gradeBack);
+}
+
+async function runListing(){
+  const active=listingSlots.map((s,i)=>({...s,idx:i})).filter(s=>s.front!==null);
+  if(!active.length)return;
+  document.getElementById('lb').disabled=true;
+  document.getElementById('ll').classList.add('on');
+  document.getElementById('lr').innerHTML='';
+  const fd=new FormData();
+  active.forEach(s=>fd.append('images',s.front));
+  try{
+    const res=await fetch('/api/listing',{method:'POST',body:fd});
+    const d=await res.json();
+    if(d.success){listingResults=d.results;renderListing(d.results,active);}
+    else toast('Error: '+d.error,'err');
+  }catch(e){toast('Network error','err');}
+  document.getElementById('ll').classList.remove('on');
+  document.getElementById('lb').disabled=false;
+}
+
+function condClass(c){
+  if(!c)return'';const v=c.toLowerCase();
+  if(v.includes('near mint'))return'cnm';
+  if(v.includes('mint'))return'cm';
+  if(v.includes('lightly'))return'clp';
+  if(v.includes('moderately'))return'cmp';
+  if(v.includes('heavily'))return'chp';
+  if(v.includes('damaged'))return'cd';
+  return'';
+}
+function gradeColor(s){
+  const n=parseFloat(s);
+  if(n>=9)return'var(--g-mint)';if(n>=7)return'var(--g-nm)';
+  if(n>=5)return'var(--g-lp)';if(n>=3)return'var(--g-mp)';return'var(--g-d)';
+}
+
+function renderGrade(results,files){
+  const c=document.getElementById('gr');
+  window._gradeResults=results;
+  results.forEach((r,i)=>{
+    const frontImg=files[0]?URL.createObjectURL(files[0]):'';
+    const backImg=files[1]?URL.createObjectURL(files[1]):'';
+    const col=gradeColor(r.grade_score);
+    c.innerHTML+=`<div class="result-card">
+      <div class="result-inner">
+        <div class="result-img" style="display:flex;flex-direction:column;gap:6px">
+          ${frontImg?`<div style="position:relative;cursor:zoom-in" onclick="viewPhotoApp('${frontImg}')"><img src="${frontImg}" style="border-radius:6px;width:100%;display:block"><div style="position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,0.7);color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;font-family:monospace">FRONT</div></div>`:''}
+          ${backImg?`<div style="position:relative;cursor:zoom-in" onclick="viewPhotoApp('${backImg}')"><img src="${backImg}" style="border-radius:6px;width:100%;display:block"><div style="position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,0.7);color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;font-family:monospace">BACK</div></div>`:''}
+        </div>
+        <div class="result-body">
+          <div class="result-header">
+            <div>
+              ${r.cached?`<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(71,255,178,0.07);border:1px solid rgba(71,255,178,0.2);border-radius:8px;padding:4px 10px;margin-bottom:10px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--success);">◈ ${r.cache_type==='perceptual'?'Similar image matched — consistent grade':'Same image · grade from memory'}</div>`:''}
+              <div style="display:flex;align-items:center;margin-bottom:8px">
+                <div class="psa-ring" style="color:${col}">${r.grade_score||'?'}</div>
+                <div>
+                  <div class="card-name">${r.card_name||'Unknown'}</div>
+                  <div class="card-meta">${r.set_name||''} ${r.card_number?'· #'+r.card_number:''} ${r.year?'· '+r.year:''}</div>
+                </div>
+              </div>
+              <span class="cond-pill ${condClass(r.condition)}">${r.condition||'Unknown'}</span>
+            </div>
+            <div class="price-block"><div class="price-lbl">Market Price</div><div class="price-val">${r.price||'—'}</div></div>
+          </div>
+          <div class="grade-grid">
+            <div class="gi"><div class="gi-lbl">Centering</div><div class="gi-val">${r.centering||'—'}</div></div>
+            <div class="gi"><div class="gi-lbl">Corners</div><div class="gi-val">${r.corners||'—'}</div></div>
+            <div class="gi"><div class="gi-lbl">Edges</div><div class="gi-val">${r.edges||'—'}</div></div>
+            <div class="gi"><div class="gi-lbl">Front Surface</div><div class="gi-val">${r.surface||'—'}</div></div>
+            <div class="gi"><div class="gi-lbl">Back Surface</div><div class="gi-val">${r.back_surface||'—'}</div></div>
+            <div class="gi"><div class="gi-lbl">Holo Damage</div><div class="gi-val">${r.holo_damage||'—'}</div></div>
+            ${r.notes?`<div class="gi" style="grid-column:1/-1"><div class="gi-lbl">Notes</div><div class="gi-val" style="font-size:12px;font-weight:400">${r.notes}</div></div>`:''}
+          </div>
+          ${isPremium?`<div style="margin-top:14px"><button class="act-btn inv-add-btn" id="inv-add-${i}" onclick="addGradedToInventory(${i})" style="background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.3);color:var(--accent);font-size:11px;letter-spacing:1.2px;width:100%;justify-content:center;">＋ ADD TO INVENTORY</button></div>`:''}
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+function _numVariants(num){
+  if(!num) return [];
+  const n=num.trim(); const vs=[n];
+  const slash=n.match(/^(\d[\w]*)\//); if(slash) vs.push(slash[1].trim());
+  const trail=n.match(/(\d+)$/); if(trail&&trail[1]!==n) vs.push(trail[1]);
+  return [...new Set(vs)];
+}
+function _nameVariants(name){
+  if(!name) return [];
+  const n=name.trim(); const vs=[n];
+  const mega=n.match(/^Mega\s+(.+?)\s+EX$/i);
+  if(mega){vs.push('M '+mega[1]+'-EX');vs.push('M '+mega[1]+' EX');}
+  const ex=n.match(/^(.+?)\s+EX$/i); if(ex) vs.push(ex[1].trim()+'-EX');
+  const gx=n.match(/^(.+?)\s+GX$/i); if(gx) vs.push(gx[1].trim()+'-GX');
+  return [...new Set(vs)];
+}
+async function fetchTcgImage(name,set,number){
+  const cleanSet=(set||'').replace(/\s*\(.*?\)/g,'').trim();
+  const nums=_numVariants(number);
+  const names=_nameVariants(name);
+  const queries=[];
+  const hasNum=nums.length>0;
+  if(hasNum){
+    for(const n of names){
+      for(const nm of nums) queries.push(`name:"${n}" number:"${nm}"`);
+    }
+    for(const nm of nums){
+      if(cleanSet) queries.push(`number:"${nm}" set.name:"${cleanSet}"`);
+    }
+  } else {
+    for(const n of names){
+      if(cleanSet) queries.push(`name:"${n}" set.name:"${cleanSet}"`);
+    }
+  }
+  for(const q of queries){
+    try{
+      const r=await fetch(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(q)}&pageSize=4`);
+      const d=await r.json();
+      if(d.data&&d.data.length>0){
+        const c=d.data[0];
+        if(c.images) return c.images.large||c.images.small||'';
+      }
+    }catch(e){}
+  }
+  return '';
+}
+
+async function addGradedToInventory(idx){
+  const r=window._gradeResults&&window._gradeResults[idx];
+  if(!r)return;
+  const btn=document.getElementById('inv-add-'+idx);
+  if(btn){btn.textContent='Looking up card…';btn.disabled=true;}
+  try{
+    const [frontB64,backB64,tcgImg]=await Promise.all([
+      gradeFront?fileToB64(gradeFront,700):Promise.resolve(''),
+      gradeBack?fileToB64(gradeBack,700):Promise.resolve(''),
+      fetchTcgImage(r.card_name||'',r.set_name||'',r.card_number||''),
+    ]);
+    if(btn)btn.textContent='Saving…';
+    const resp=await fetch('/api/inventory',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        card_name:r.card_name||'',
+        set_name:r.set_name||'',
+        card_number:r.card_number||'',
+        rarity:'',
+        holo_type:r.holo_type||'Non-Holo',
+        tcg_image_url:tcgImg,
+        tcgplayer_url:'',
+        market_price:r.price?parseFloat(String(r.price).replace(/[^0-9.]/g,'')):null,
+        price_type:'Market',
+        radar_grade:String(r.grade_score||''),
+        front_image_b64:frontB64||'',
+        back_image_b64:backB64||'',
+      })
+    });
+    const d=await resp.json();
+    if(d.ok&&btn){btn.textContent='✓ Added to Inventory';btn.style.color='var(--success)';btn.style.borderColor='rgba(71,255,178,0.4)';}
+    else if(d.grade_limit){
+      if(btn){btn.textContent='＋ ADD TO INVENTORY';btn.disabled=false;}
+      showGradeLimitPopup();
+    }
+    else if(d.limit&&btn){btn.textContent='Daily limit reached';btn.style.color='#ff4747';btn.style.opacity='0.8';}
+    else if(btn){btn.textContent='＋ ADD TO INVENTORY';btn.disabled=false;}
+  }catch(e){if(btn){btn.textContent='＋ ADD TO INVENTORY';btn.disabled=false;}}
+}
+
+function renderListing(results,slots){
+  const c=document.getElementById('lr');
+  results.forEach((r,i)=>{
+    const slot=slots[i]||{};
+    const frontUrl=slot.front?URL.createObjectURL(slot.front):'';
+    const backUrl=slot.back?URL.createObjectURL(slot.back):'';
+    const t=encodeURIComponent(r.ebay_title||'');
+    const d=encodeURIComponent(r.description||'');
+    const p=(r.suggested_price||'').replace('$','');
+    const ebayUrl=`https://sell.ebay.com/sell?title=${t}&description=${d}&startprice=${p}`;
+    const kws=(r.keywords||[]).map(k=>`<span class="kw">${k}</span>`).join('');
+    const mktBtn=isPremium
+      ?`<button class="act-btn mkt-btn" onclick="listOnMarketplace(${i})">LIST ON LISTSNAP</button>`
+      :`<div class="premium-wall"><div class="pw-text"><strong>Card Radar Marketplace</strong> is a Premium feature.<br>List here for 2% commission only.</div><a href="/pricing" class="pw-btn">Upgrade $4.99 USD/mo</a></div>`;
+    const imgCol=frontUrl||backUrl
+      ?`<div style="display:flex;flex-direction:column;gap:5px;width:100%;height:100%">
+          ${frontUrl?`<div style="position:relative;cursor:zoom-in;flex:1;min-height:0" onclick="viewPhotoApp('${frontUrl}')"><img src="${frontUrl}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0"><div style="position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,0.7);color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;font-family:monospace">FRONT</div></div>`:''}
+          ${backUrl?`<div style="position:relative;cursor:zoom-in;flex:1;min-height:0" onclick="viewPhotoApp('${backUrl}')"><img src="${backUrl}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0"><div style="position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,0.7);color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;font-family:monospace">BACK</div></div>`:''}
+        </div>`
+      :`<span style="color:var(--muted);font-size:11px">No img</span>`;
+    c.innerHTML+=`<div class="result-card">
+      <div class="result-inner">
+        <div class="result-img">${imgCol}</div>
+        <div class="result-body">
+          <div class="result-header">
+            <div>
+              <div class="card-name">${r.card_name||'Unknown'}</div>
+              <div class="card-meta">${r.set_name||''} ${r.card_number?'· #'+r.card_number:''} ${r.rarity?'· '+r.rarity:''}</div>
+              <span class="cond-pill ${condClass(r.condition)}" style="margin-top:8px;display:inline-block">${r.condition||''}</span>
+            </div>
+            <div class="price-block">
+              <div class="price-lbl">Suggested</div>
+              <div class="price-val">${r.suggested_price||'—'}</div>
+              <div class="price-lbl" style="margin-top:6px">TCG Market: ${r.tcg_price||'—'}</div>
+            </div>
+          </div>
+          <div class="title-box"><div class="box-lbl">eBay Title</div><div class="box-val">${r.ebay_title||''}</div></div>
+          <div class="desc-box">${r.description||''}</div>
+          <div class="kw-row">${kws}</div>
+          <div class="actions">
+            <a class="act-btn ebay-btn" href="${ebayUrl}" target="_blank">LIST ON EBAY (FREE)</a>
+            <button class="act-btn copy-btn" onclick="copyListing(${i})">COPY LISTING</button>
+          </div>
+          ${mktBtn}
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+async function listOnMarketplace(i){
+  const r=listingResults[i];
+  const res=await fetch('/api/marketplace/list',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({card_name:r.card_name,set_name:r.set_name,
+      condition:r.condition,price:parseFloat((r.suggested_price||'0').replace('$','')),
+      description:r.description,image_b64:r.image_b64||''})});
+  const d=await res.json();
+  if(d.success) toast('Listed on Card Radar marketplace!','ok');
+  else if(d.error==='premium_required') toast('Premium required','err');
+  else toast('Error: '+d.error,'err');
+}
+
+function copyListing(i){
+  const r=listingResults[i];
+  navigator.clipboard.writeText(`${r.ebay_title}\n\n${r.description}\n\nKeywords: ${(r.keywords||[]).join(', ')}`);
+  toast('Listing copied!','ok');
+}
+
+function histModeLabel(mode){
+  if(mode==='grade')    return '<span class="mode-g" style="background:rgba(127,255,0,0.12);border:1px solid rgba(127,255,0,0.3);color:var(--accent);font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:1.5px;padding:2px 7px;border-radius:4px;">GRADED</span>';
+  if(mode==='listing')  return '<span class="mode-l" style="background:rgba(255,107,53,0.12);border:1px solid rgba(255,107,53,0.3);color:#ff6b35;font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:1.5px;padding:2px 7px;border-radius:4px;">LISTING</span>';
+  if(mode==='inventory')return '<span style="background:rgba(71,255,178,0.12);border:1px solid rgba(71,255,178,0.3);color:var(--success);font-family:\'DM Mono\',monospace;font-size:9px;letter-spacing:1.5px;padding:2px 7px;border-radius:4px;">SAVED</span>';
+  return `<span style="font-size:10px;color:var(--muted)">${mode}</span>`;
+}
+
+function renderHistPage(p){
+  histPage=p;
+  const c=document.getElementById('hist');
+  if(!historyData.length){
+    c.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-title">No activity yet</div></div>';
+    renderPager('hist-pages',histPage,0,HIST_PER_PAGE,'renderHistPage');
+    return;
+  }
+  const start=(p-1)*HIST_PER_PAGE;
+  const pageData=historyData.slice(start,start+HIST_PER_PAGE);
+  const legend=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;">${historyData.length} events</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:10px;">
+      <span style="color:var(--accent)">● Graded</span>
+      <span style="color:#ff6b35">● Listed</span>
+      <span style="color:var(--success)">● Saved</span>
+    </div>
+  </div>`;
+  const cards=pageData.map(s=>{
+    const dt=s.timestamp.split('T')[0];
+    const grade=s.grade_score?`<span class="hist-card-grade" style="color:${gradeColor(s.grade_score)}">${s.grade_score}</span>`:'';
+    const price=s.price?`<span class="hist-card-price">${s.price}</span>`:'';
+    const set=s.set_name?`${s.set_name} · `:'';
+    return `<div class="hist-card">
+      <div class="hist-card-left">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">${histModeLabel(s.mode)}<span class="hist-card-name">${s.card_name||'Unknown'}</span></div>
+        <div class="hist-card-meta">${set}${dt}</div>
+      </div>
+      <div class="hist-card-right">${grade}${price}</div>
+    </div>`;
+  }).join('');
+  c.innerHTML=legend+`<div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;">${cards}</div>`;
+  renderPager('hist-pages',histPage,historyData.length,HIST_PER_PAGE,'renderHistPage');
+}
+
+async function loadHistory(){
+  const res=await fetch('/api/history');
+  historyData=await res.json();
+  histPage=1;
+  renderHistPage(1);
+}
+
+async function clearHistory(){
+  await fetch('/api/history',{method:'DELETE'}).catch(()=>{});
+  loadHistory();
+  toast('History cleared','ok');
+}
+
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function viewPhotoApp(src){
+  document.getElementById('app-photo-overlay').style.display='flex';
+  document.getElementById('app-photo-img').src=src;
+}
+
+function fileToB64(file,max){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      const img=new Image();
+      img.onload=function(){
+        let w=img.width,h=img.height;
+        if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',0.75));
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+</script>
+
+<!-- Fullscreen photo viewer -->
+<div id="app-photo-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:900;align-items:center;justify-content:center;cursor:zoom-out" onclick="this.style.display='none'">
+  <img id="app-photo-img" style="max-width:92vw;max-height:92vh;border-radius:12px;">
+</div>
+
+<!-- Grade limit popup -->
+<div id="grade-limit-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:950;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeGradeLimitPopup()">
+  <div style="background:#10101c;border:1px solid rgba(255,71,71,0.3);border-radius:20px;padding:32px 28px;max-width:380px;width:100%;text-align:center;">
+    <div style="font-size:36px;margin-bottom:14px;">🔒</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:10px;">Graded Card Limit Reached</div>
+    <p style="font-size:13px;color:#808090;line-height:1.7;margin-bottom:24px;">Free accounts can only store <strong style="color:#f0f0f8;">3 graded copies</strong> of any single card in inventory. Upgrade to PRO for unlimited graded cards.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <a href="/pricing" style="display:block;padding:14px;background:#7fff00;color:#080810;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:1px;text-decoration:none;transition:all 0.2s;">Upgrade to PRO — $4.99/mo</a>
+      <button onclick="closeGradeLimitPopup()" style="padding:13px;background:transparent;border:1px solid #24243a;border-radius:12px;color:#808090;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;">Dismiss</button>
+    </div>
+  </div>
+</div>
+<script>
+function showGradeLimitPopup(){
+  const o=document.getElementById('grade-limit-overlay');
+  o.style.display='flex';
+}
+function closeGradeLimitPopup(){
+  document.getElementById('grade-limit-overlay').style.display='none';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ owner }}'s Collection — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--border);background:rgba(8,8,16,0.95);backdrop-filter:blur(12px);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-cta{background:var(--accent);color:#080810;border:none;border-radius:8px;padding:8px 20px;font-family:'Syne',sans-serif;font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.2s;}
+.nav-cta:hover{background:#a0ff40;}
+@media(max-width:768px){nav{padding:14px 16px;}}
+main{padding:48px 32px 80px;max-width:1100px;margin:0 auto;}
+@media(max-width:768px){main{padding:32px 16px 60px;}}
+.owner-hdr{margin-bottom:32px;}
+.owner-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+h1{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;}
+h1 span{color:var(--accent);}
+.value-bar{display:flex;align-items:center;gap:28px;padding:18px 24px;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:40px;flex-wrap:wrap;gap:16px;}
+.value-main{display:flex;flex-direction:column;gap:4px;}
+.value-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.value-num{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-0.5px;}
+.value-count{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-left:auto;}
+.section-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;}
+.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
+@media(max-width:680px){.coll-grid{grid-template-columns:1fr;}}
+.inv-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.inv-card-inner{display:flex;gap:16px;padding:16px;}
+.inv-imgs{flex-shrink:0;width:88px;}
+.inv-tcg-img{width:88px;height:123px;object-fit:contain;border-radius:8px;background:var(--surface2);display:block;}
+.inv-tcg-ph{width:88px;height:123px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--muted);}
+.inv-info{flex:1;min-width:0;}
+.inv-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:3px;}
+.inv-meta{font-size:11px;color:var(--muted);margin-bottom:10px;font-family:'DM Mono',monospace;}
+.inv-price{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1;}
+.inv-price-usd{font-size:10px;font-weight:400;color:var(--muted);font-family:'DM Mono',monospace;vertical-align:middle;margin-left:3px;}
+.inv-price-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px;margin-top:2px;}
+.price-src-link{color:#4db8ff;text-decoration:none;transition:opacity 0.15s;}
+.price-src-link:hover{opacity:0.75;text-decoration:underline;}
+.price-src-link.tcg{color:var(--accent);}
+.cond-badge{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:4px;}
+.cond-gem-mint{background:rgba(127,255,0,0.12);color:#7fff00;border:1px solid rgba(127,255,0,0.3);}
+.cond-near-mint{background:rgba(71,255,178,0.1);color:#47ffb2;border:1px solid rgba(71,255,178,0.25);}
+.cond-light-played{background:rgba(255,220,80,0.1);color:#ffd84a;border:1px solid rgba(255,220,80,0.25);}
+.cond-moderately-played{background:rgba(255,140,0,0.1);color:#ff9520;border:1px solid rgba(255,140,0,0.25);}
+.cond-heavily-played{background:rgba(255,90,60,0.1);color:#ff5a3c;border:1px solid rgba(255,90,60,0.25);}
+.cond-damaged{background:rgba(180,40,40,0.15);color:#e05050;border:1px solid rgba(180,40,40,0.3);}
+.grade-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.grade-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.grade-row:last-child{margin-bottom:0;}
+.grade-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.grade-val{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:var(--accent);}
+.grade-val.empty{color:#363650;font-weight:400;}
+.grade-val.radar{color:var(--success);}
+.inv-date{font-family:'DM Mono',monospace;font-size:10px;color:#363650;margin-top:10px;}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-icon{font-size:48px;margin-bottom:16px;filter:grayscale(1);opacity:0.4;}
+.empty-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.empty-sub{font-size:13px;}
+.footer{text-align:center;padding:40px 20px;font-family:'DM Mono',monospace;font-size:11px;color:#363650;}
+.footer a{color:var(--accent);text-decoration:none;}
+.inv-photos-row{display:flex;gap:4px;margin-top:6px;}
+.inv-photo-thumb{width:41px;height:57px;object-fit:cover;border-radius:5px;cursor:zoom-in;border:1px solid var(--border);}
+.inv-photo-empty{width:41px;height:57px;background:var(--surface2);border-radius:5px;border:1px dashed rgba(128,128,144,0.3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;color:#404058;}
+.inv-imgs{cursor:pointer;}
+.inv-imgs:hover .inv-tcg-img,.inv-imgs:hover .inv-tcg-ph{opacity:0.8;}
+.gallery-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);z-index:550;display:flex;align-items:center;justify-content:center;padding:20px;}
+.gallery-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative;}
+.gallery-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.gallery-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;}
+.gallery-close{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.4);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;transition:all 0.2s;line-height:1;font-weight:300;flex-shrink:0;}
+.gallery-close:hover{background:rgba(255,255,255,0.28);border-color:#fff;}
+.gallery-name{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:20px;letter-spacing:1px;}
+.gallery-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.gallery-slot{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.gallery-slot-label{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.gallery-slot img{width:100%;aspect-ratio:2.5/3.5;object-fit:cover;border-radius:10px;cursor:zoom-in;border:1px solid var(--border);}
+.gallery-slot-empty{width:100%;aspect-ratio:2.5/3.5;background:var(--surface2);border:2px dashed rgba(128,128,144,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;color:#404058;}
+.photo-view-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:600;display:flex;align-items:center;justify-content:center;cursor:zoom-out;}
+.photo-view-img{max-width:90vw;max-height:86vh;border-radius:12px;cursor:default;}
+.photo-view-close{position:fixed;top:18px;right:18px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.3);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:610;transition:all 0.2s;line-height:1;backdrop-filter:blur(4px);}
+.photo-view-close:hover{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.5);}
+@media(max-width:480px){.gallery-grid{grid-template-columns:1fr 1fr;}.gallery-slot:first-child{grid-column:1/-1;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <a href="/signup" class="nav-cta">Get Started Free</a>
+</nav>
+
+<main>
+  <div class="owner-hdr">
+    <div class="owner-tag">Shared Collection</div>
+    <h1>{{ owner }}<span>'s</span><br>Collection</h1>
+  </div>
+
+  <div class="value-bar">
+    <div class="value-main">
+      <div class="value-lbl">Collection Value</div>
+      <div class="value-num">${{ "%.2f"|format(total_value) }}</div>
+    </div>
+    {% if total_grades > 0 %}
+    <div class="value-main" style="border-left:1px solid var(--border);padding-left:28px;">
+      <div class="value-lbl">Graded Total</div>
+      <div class="value-num" style="font-size:22px;color:var(--success)">{{ total_grades }}</div>
+    </div>
+    {% endif %}
+    <div class="value-count">{{ items|length }} {{ 'card' if items|length == 1 else 'cards' }}</div>
+  </div>
+
+  {% if items %}
+  {% macro src_link(src, tcg_url, card_name, card_number) %}{% set q = ((card_name or 'pokemon') + ' ' + (card_number or ''))|trim|urlencode %}{% if src == 'eBay' %}{% set href = 'https://www.ebay.com/sch/i.html?_nkw=' + q + '+pokemon+card' %}{% elif tcg_url %}{% set href = tcg_url %}{% else %}{% set href = 'https://www.tcgplayer.com/search/pokemon/product?q=' + q %}{% endif %}<a href="{{ href }}" class="price-src-link{% if src == 'TCGPlayer' %} tcg{% endif %}" target="_blank" rel="noopener">{{ src }}</a>{% endmacro %}
+  <div class="section-lbl">Cards</div>
+  <div class="coll-grid">
+    {% for item in items %}
+    <div class="inv-card">
+      <div class="inv-card-inner">
+        <div class="inv-imgs" onclick="openGallery({{ loop.index0 }})" title="View photos">
+          {% if item.tcg_image_url %}
+          <img class="inv-tcg-img" src="{{ item.tcg_image_url }}" alt="{{ item.card_name }}" loading="lazy">
+          {% else %}
+          <div class="inv-tcg-ph">🃏</div>
+          {% endif %}
+          <div class="inv-photos-row">
+            {% if item.front_image_b64 %}
+            <img class="inv-photo-thumb" src="{{ item.front_image_b64 }}" alt="Front">
+            {% else %}
+            <div class="inv-photo-empty">F</div>
+            {% endif %}
+            {% if item.back_image_b64 %}
+            <img class="inv-photo-thumb" src="{{ item.back_image_b64 }}" alt="Back">
+            {% else %}
+            <div class="inv-photo-empty">B</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="inv-info">
+          <div class="inv-name">{{ item.card_name }}</div>
+          <div class="inv-meta">{{ item.set_name }}{% if item.card_number %} · #{{ item.card_number }}{% endif %}{% if item.rarity %} · {{ item.rarity }}{% endif %}</div>
+          {% if item.radar_grade and item.condition_label and item.estimated_value is not none %}
+          {% set cond_cls = 'cond-' + item.condition_label.lower().replace(' ', '-') %}
+          {% set src = item.price_type or 'TCGPlayer' %}
+          <span class="cond-badge {{ cond_cls }}">{{ item.condition_label }}</span>
+          <div class="inv-price">${{ "%.2f"|format(item.estimated_value) }} <span class="inv-price-usd">USD</span></div>
+          <div class="inv-price-lbl">Est. Value · {{ item.condition_label }} · {{ src_link('TCGPlayer', item.tcgplayer_url, item.card_name, item.card_number) }}</div>
+          {% elif item.market_price %}
+          <div class="inv-price">${{ "%.2f"|format(item.market_price) }} <span class="inv-price-usd">USD</span></div>
+          <div class="inv-price-lbl">Approximate Value · {{ src_link('TCGPlayer', item.tcgplayer_url, item.card_name, item.card_number) }}</div>
+          {% else %}
+          <div class="inv-price" style="color:var(--muted)">—</div>
+          <div class="inv-price-lbl">No TCGPlayer price · {{ src_link('TCGPlayer', item.tcgplayer_url, item.card_name, item.card_number) }}</div>
+          {% endif %}
+          <div class="grade-box">
+            <div class="grade-row">
+              <span class="grade-lbl">Presumed Grade</span>
+              {% if item.presumed_grade %}
+              <span class="grade-val">{{ item.presumed_grade }}</span>
+              {% else %}
+              <span class="grade-val empty">—</span>
+              {% endif %}
+            </div>
+            <div class="grade-row">
+              <span class="grade-lbl">Card Radar Grade</span>
+              {% if item.radar_grade %}
+              <span class="grade-val radar">{{ item.radar_grade }}</span>
+              {% else %}
+              <span class="grade-val empty">—</span>
+              {% endif %}
+            </div>
+            {% if item.grade_count > 0 %}
+            <div class="grade-row">
+              <span class="grade-lbl">Times Graded</span>
+              <span class="grade-val" style="font-size:11px;color:var(--muted)">{{ item.grade_count }}×</span>
+            </div>
+            {% endif %}
+          </div>
+          <div class="inv-date">Added {{ item.added_at }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <div class="empty-title">This collection is empty</div>
+    <div class="empty-sub">No cards have been added yet</div>
+  </div>
+  {% endif %}
+</main>
+
+<!-- Gallery Modal -->
+<div id="gallery-modal" class="gallery-overlay" style="display:none" onclick="if(event.target===this)closeGallery()">
+  <button class="gallery-close" onclick="closeGallery()" aria-label="Close">✕</button>
+  <div class="gallery-box">
+    <div class="gallery-hdr">
+      <div class="gallery-title">Card Photos</div>
+    </div>
+    <div class="gallery-name" id="gallery-card-name"></div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</div>
+
+<!-- Fullscreen viewer -->
+<div id="photo-view" class="photo-view-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <button class="photo-view-close" onclick="document.getElementById('photo-view').style.display='none'" aria-label="Close">✕</button>
+  <img id="photo-view-img" class="photo-view-img">
+</div>
+
+<div class="footer">Powered by <a href="/">Card Radar</a> · AI-Powered Pokémon Card Platform</div>
+
+<script>
+const items = {{ items | tojson }};
+
+function openGallery(idx){
+  const item = items[idx];
+  if(!item) return;
+  document.getElementById('gallery-card-name').textContent = item.card_name + (item.set_name ? ' · ' + item.set_name : '');
+  const grid = document.getElementById('gallery-grid');
+  const tcgSlot = item.tcg_image_url
+    ? `<img src="${item.tcg_image_url}" onclick="viewPhoto('${item.tcg_image_url}')" alt="TCG Image">`
+    : `<div class="gallery-slot-empty">No TCG image</div>`;
+  const frontSlot = item.front_image_b64
+    ? `<img src="${item.front_image_b64}" onclick="viewPhoto(this.src)" alt="Front">`
+    : `<div class="gallery-slot-empty">No front photo</div>`;
+  const backSlot = item.back_image_b64
+    ? `<img src="${item.back_image_b64}" onclick="viewPhoto(this.src)" alt="Back">`
+    : `<div class="gallery-slot-empty">No back photo</div>`;
+  grid.innerHTML = `
+    <div class="gallery-slot"><div class="gallery-slot-label">TCG Card</div>${tcgSlot}</div>
+    <div class="gallery-slot"><div class="gallery-slot-label">Front Photo</div>${frontSlot}</div>
+    <div class="gallery-slot"><div class="gallery-slot-label">Back Photo</div>${backSlot}</div>`;
+  document.getElementById('gallery-modal').style.display = 'flex';
+}
+
+function closeGallery(){
+  document.getElementById('gallery-modal').style.display = 'none';
+}
+
+function viewPhoto(src){
+  document.getElementById('photo-view-img').src = src;
+  document.getElementById('photo-view').style.display = 'flex';
+}
+
+/* ── Smart TCG image lookup (matches inventory.html logic) ── */
+function _pubNumVariants(num){
+  if(!num) return [];
+  const n=num.trim(); const vs=[n];
+  const slash=n.match(/^(\d[\w]*)\//); if(slash) vs.push(slash[1].trim());
+  if(/^\d+$/.test(n)&&n.startsWith('0')){const s=n.replace(/^0+/,'')||'0';if(s!==n)vs.push(s);}
+  const trail=n.match(/^[A-Za-z]+(\d+)$/); if(trail) vs.push(trail[1]);
+  return [...new Set(vs)];
+}
+function _pubBestMatch(cards, targetNum){
+  if(!cards||!cards.length) return null;
+  const t=(targetNum||'').trim(); if(!t) return cards[0];
+  const tl=t.length; let best=null,bs=-1;
+  for(const c of cards){
+    const cn=(c.number||'').trim(); let sc=0;
+    if(cn===t) sc=100; else if(cn.length===tl) sc=50;
+    if(sc>bs){bs=sc;best=c;}
+  }
+  return best||cards[0];
+}
+async function _pubFetchTcgImage(name,set,number){
+  const cleanSet=(set||'').replace(/\s*\(.*?\)/g,'').trim();
+  const nums=_pubNumVariants(number);
+  const origNum=(number||'').trim();
+  const queries=[];
+  if(nums.length){
+    for(const nm of nums) queries.push({q:`name:"${name}" number:"${nm}"`,num:nm});
+    for(const nm of nums){if(cleanSet) queries.push({q:`number:"${nm}" set.name:"${cleanSet}"`,num:nm});}
+  }
+  // Always include name+set fallback in case number lookup fails
+  if(cleanSet) queries.push({q:`name:"${name}" set.name:"${cleanSet}"`,num:origNum});
+  for(const {q,num} of queries){
+    try{
+      const r=await fetch(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(q)}&pageSize=8`);
+      const d=await r.json();
+      if(d.data&&d.data.length>0){
+        const c=_pubBestMatch(d.data,origNum||num);
+        if(c&&c.images) return c.images.large||c.images.small||'';
+      }
+    }catch(e){}
+  }
+  return '';
+}
+
+/* ── Fetch missing TCG images client-side ── */
+async function fetchMissingTcgImages(){
+  for(let i=0;i<items.length;i++){
+    const item=items[i];
+    if(item.tcg_image_url) continue;
+    if(!item.card_name) continue;
+    try{
+      const url=await _pubFetchTcgImage(item.card_name,item.set_name||'',item.card_number||'');
+      if(url){
+        item.tcg_image_url=url;
+        const cardEl=document.querySelectorAll('.inv-card')[i];
+        if(cardEl){
+          const phEl=cardEl.querySelector('.inv-tcg-ph');
+          if(phEl){
+            const img=document.createElement('img');
+            img.className='inv-tcg-img'; img.src=url; img.alt=item.card_name; img.loading='lazy';
+            phEl.replaceWith(img);
+          }
+        }
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,200));
+  }
+}
+document.addEventListener('DOMContentLoaded', fetchMissingTcgImages);
+</script>
+</body>
+</html>

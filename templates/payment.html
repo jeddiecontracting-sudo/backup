@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Premium — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(127,255,0,0.05) 0%,transparent 60%);pointer-events:none;}
+nav{padding:20px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-back{color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:12px;display:flex;align-items:center;gap:6px;transition:color 0.2s;}
+.nav-back:hover{color:var(--text);}
+@media(max-width:600px){nav{padding:16px 20px;}}
+main{max-width:540px;margin:0 auto;padding:64px 24px 80px;}
+.page-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:16px;}
+.page-title{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;line-height:1.1;}
+.page-title span{color:var(--accent);}
+.page-sub{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:40px;}
+.plan-summary{background:var(--surface);border:1px solid rgba(127,255,0,0.25);border-radius:18px;padding:24px;margin-bottom:32px;}
+.plan-summary-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.plan-name{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--accent);}
+.plan-price-line{display:flex;align-items:baseline;gap:4px;}
+.plan-price-amt{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--text);letter-spacing:-1px;}
+.plan-price-per{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.plan-features li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);}
+.plan-features li .ck{color:var(--accent);font-size:13px;margin-top:1px;flex-shrink:0;}
+.divider{border:none;border-top:1px solid var(--border);margin:28px 0;}
+.method-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;}
+.payment-methods{display:flex;flex-direction:column;gap:14px;}
+.pay-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px 24px;border-radius:14px;border:none;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:1px;cursor:pointer;text-decoration:none;transition:all 0.2s;}
+.pay-btn-stripe{background:#635bff;color:#fff;}
+.pay-btn-stripe:hover{background:#7b74ff;}
+.pay-btn-paypal{background:#009cde;color:#fff;}
+.pay-btn-paypal:hover{background:#00b4f5;}
+.pay-btn-icon{width:24px;height:24px;object-fit:contain;filter:brightness(0) invert(1);}
+.pay-btn-stripe .pay-btn-icon,.pay-btn-paypal .pay-btn-icon{filter:none;}
+.pay-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-height:1.7;}
+.pay-note a{color:var(--accent);text-decoration:none;}
+.trust-row{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:32px;flex-wrap:wrap;}
+.trust-item{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.trust-icon{font-size:14px;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <a href="/pricing" class="nav-back">← Back to Pricing</a>
+</nav>
+
+<main>
+  <div class="page-eyebrow">Upgrade</div>
+  <h1 class="page-title">Go <span>Premium</span></h1>
+  <p class="page-sub">Unlock AI card grading, unlimited inventory, and full marketplace access for $4.99 USD/month — cancel anytime.</p>
+
+  {% if current_user.is_authenticated %}
+  <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(71,255,178,0.06);border:1px solid rgba(71,255,178,0.2);border-radius:14px;padding:16px 18px;margin-bottom:28px;">
+    <div style="font-size:18px;line-height:1;margin-top:1px;">◈</div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:#47ffb2;text-transform:uppercase;margin-bottom:4px;">Signed in as</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--text);">{{ current_user.email }}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;">Your PRO membership will be applied to this account automatically after payment.</div>
+    </div>
+  </div>
+  <div style="background:rgba(255,165,0,0.06);border:1px solid rgba(255,165,0,0.2);border-radius:10px;padding:12px 16px;margin-bottom:28px;font-family:'DM Mono',monospace;font-size:11px;color:#ffa500;line-height:1.6;">
+    ⚡ For instant activation, use <strong>{{ current_user.email }}</strong> as your PayPal email — or use the Activate button below after payment if your PayPal email differs.
+  </div>
+  {% endif %}
+
+  <div class="plan-summary">
+    <div class="plan-summary-header">
+      <div class="plan-name">Premium Plan</div>
+      <div class="plan-price-line">
+        <span class="plan-price-amt">$4.99</span>
+        <span class="plan-price-per">USD / mo</span>
+      </div>
+    </div>
+    <ul class="plan-features">
+      <li><span class="ck">✓</span> <strong>AI Card Grading</strong> — PSA-style 1–10 score from front & back photos</li>
+      <li><span class="ck">✓</span> <strong>Card Radar Grade</strong> — AI-verified grade saved permanently to every card in your collection</li>
+      <li><span class="ck">✓</span> <strong>Grade history</strong> — every card you've ever graded, logged forever</li>
+      <li><span class="ck">✓</span> <strong>Market Radar</strong> — real-time scan of TCGPlayer, eBay & more for the lowest price anywhere</li>
+      <li><span class="ck">✓</span> <strong>Unlimited inventory submissions</strong> — no daily cap</li>
+      <li><span class="ck">✓</span> <strong>Full Card Radar Marketplace access</strong> — list & sell to our buyer network</li>
+      <li><span class="ck">✓</span> 2% commission on sales only — no listing fees ever</li>
+      <li><span class="ck">✓</span> eBay Listing Generator — AI-written titles, descriptions & keywords</li>
+      <li><span class="ck">✓</span> Live TCGPlayer market prices on every card</li>
+      <li><span class="ck">✓</span> Price Check on any Pokémon card</li>
+      <li><span class="ck">✓</span> Full scan & activity history</li>
+      <li><span class="ck">✓</span> Shareable public collection with verified grades</li>
+      <li><span class="ck">✓</span> Priority support</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <div class="method-title">Choose payment method</div>
+  <div class="payment-methods">
+    <!-- Stripe temporarily hidden -->
+    <!-- <a href="#" class="pay-btn pay-btn-stripe" onclick="toast('Stripe checkout coming soon.','err');return false;">
+      <svg width="22" height="22" viewBox="0 0 38 38" fill="none"><rect width="38" height="38" rx="8" fill="#fff"/><path d="M18.7 14.6c0-1 .8-1.4 2-1.4 1.8 0 4 .6 5.6 1.4v-5.2c-1.9-.7-3.7-1-5.6-1C17 8.4 13 10.4 13 15.1c0 7.1 9.8 6 9.8 9.1 0 1.2-1 1.6-2.3 1.6-2 0-4.5-.8-6.4-1.9v5.3c2.2 1 4.4 1.4 6.4 1.4 4.9 0 8.2-2.4 8.2-7.1 0-7.6-9.9-6.3-9.9-9z" fill="#635bff"/></svg>
+      Pay with Stripe
+    </a> -->
+    <a href="https://www.paypal.com/ncp/payment/GQK96TDS6G5EY" class="pay-btn pay-btn-paypal" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 38 38" fill="none"><rect width="38" height="38" rx="8" fill="#fff"/><path d="M26.4 11.8c-.4-2.4-2.6-3.8-5.4-3.8h-7.5c-.5 0-.9.4-1 .9L9.8 25.7c-.1.4.2.7.6.7H14l.9-5.6v.2c.1-.5.5-.9 1-.9h2c4 0 7.2-1.6 8.1-6.3.1-.3.1-.6.1-.9 0 0 .2.1.3.1v-.1c.1-.4.1-.7 0-1.1z" fill="#009cde"/><path d="M26.4 12.9c-.9 4.7-4.1 6.3-8.1 6.3h-2c-.5 0-.9.4-1 .9l-1.4 8.9c-.1.3.2.6.5.6h3.5c.4 0 .8-.3.9-.7l.9-5.6c.1-.5.5-.8.9-.8h1.8c3.7 0 6.6-1.5 7.4-5.8.3-1.8.1-3.3-.4-4.4-.3-.1-.7-.3-1-.4z" fill="#003087"/></svg>
+      Pay with PayPal — $4.99/mo
+    </a>
+  </div>
+
+  <div id="after-pay-box" style="display:none;margin-top:20px;background:rgba(71,255,178,0.06);border:1px solid rgba(71,255,178,0.25);border-radius:14px;padding:20px 24px;text-align:center;">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--success);text-transform:uppercase;margin-bottom:10px;">Payment complete?</div>
+    <a href="/payment/success" style="display:block;padding:14px;background:var(--accent);color:#080810;border-radius:12px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:all 0.2s;">Activate My Account →</a>
+  </div>
+
+  <p class="pay-note" style="margin-top:16px;">
+    PayPal opens in a new tab. After completing payment, click <a href="/payment/success" class="nav-back" style="color:var(--accent);font-family:inherit;">Activate My Account</a> above to finish setup.<br>
+    Questions? <a href="mailto:support@cardradar.app">support@cardradar.app</a>
+  </p>
+
+  <div class="trust-row">
+    <div class="trust-item"><span class="trust-icon">🔒</span>Secure checkout</div>
+    <div class="trust-item"><span class="trust-icon">↩</span>Cancel anytime</div>
+    <div class="trust-item"><span class="trust-icon">⚡</span>Instant access</div>
+  </div>
+</main>
+
+<div id="toast" class="toast" style="position:fixed;bottom:28px;right:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-family:'DM Mono',monospace;font-size:12px;z-index:700;transform:translateY(16px);opacity:0;transition:all 0.3s;pointer-events:none;"></div>
+<script>
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=type==='err'?'#ff4747':'var(--success)';
+  t.style.color=type==='err'?'#ff4747':'var(--success)';
+  t.style.opacity='1';t.style.transform='translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(16px)';},3500);
+}
+document.querySelector('.pay-btn-paypal').addEventListener('click',function(){
+  setTimeout(()=>{
+    document.getElementById('after-pay-box').style.display='block';
+  }, 2000);
+});
+</script>
+</body>
+</html>

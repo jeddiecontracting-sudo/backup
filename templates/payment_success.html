@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Confirmed — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(127,255,0,0.07) 0%,transparent 65%);pointer-events:none;}
+nav{padding:20px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-back{color:var(--muted);text-decoration:none;font-family:'DM Mono',monospace;font-size:12px;display:flex;align-items:center;gap:6px;transition:color 0.2s;}
+.nav-back:hover{color:var(--text);}
+@media(max-width:600px){nav{padding:16px 20px;}}
+main{flex:1;max-width:540px;margin:0 auto;padding:64px 24px 80px;width:100%;}
+
+/* ── Status cards ── */
+.status-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 32px;text-align:center;margin-bottom:28px;}
+.status-icon{font-size:52px;margin-bottom:20px;display:block;line-height:1;}
+.status-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;}
+.status-sub{color:var(--muted);font-size:14px;line-height:1.7;max-width:380px;margin:0 auto;}
+
+/* activated state */
+.activated .status-card{border-color:rgba(71,255,178,0.35);background:linear-gradient(135deg,var(--surface) 0%,rgba(71,255,178,0.04) 100%);}
+.activated .status-title{color:var(--success);}
+
+/* waiting state */
+.pulse-ring{width:72px;height:72px;border-radius:50%;border:2px solid rgba(127,255,0,0.3);margin:0 auto 20px;position:relative;display:flex;align-items:center;justify-content:center;}
+.pulse-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(127,255,0,0.1);animation:pulseRing 1.8s ease-out infinite;}
+.pulse-inner{width:48px;height:48px;border-radius:50%;background:rgba(127,255,0,0.1);border:2px solid rgba(127,255,0,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;}
+@keyframes pulseRing{0%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+/* Account badge */
+.acct-badge{display:flex;align-items:center;gap:16px;background:var(--surface2);border:1px solid rgba(127,255,0,0.2);border-radius:14px;padding:16px 20px;margin-top:24px;text-align:left;}
+.pro-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.acct-info{flex:1;min-width:0;}
+.acct-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.acct-email{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acct-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px;}
+.pro-chip{background:var(--accent);color:#080810;font-family:'Syne',sans-serif;font-weight:800;font-size:9px;letter-spacing:2px;padding:4px 10px;border-radius:20px;text-transform:uppercase;flex-shrink:0;}
+
+/* Activate form */
+.activate-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;margin-bottom:28px;}
+.act-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px;}
+.act-sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:24px;}
+.act-field{margin-bottom:14px;}
+.act-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;display:block;}
+.act-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.act-input:focus{border-color:var(--accent);}
+.act-input::placeholder{color:var(--muted);}
+.act-btn{width:100%;padding:14px;background:var(--accent);color:#080810;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+.act-btn:hover{background:#a0ff40;}
+.act-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.act-error{color:#ff4747;font-size:12px;font-family:'DM Mono',monospace;margin-top:10px;display:none;}
+.act-optional{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px;display:block;}
+
+/* Divider */
+.divider{border:none;border-top:1px solid var(--border);margin:0 0 24px;}
+
+/* Steps list */
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:20px;}
+.step{display:flex;align-items:flex-start;gap:12px;font-size:13px;color:var(--muted);}
+.step-num{width:22px;height:22px;border-radius:50%;background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.2);color:var(--accent);font-family:'DM Mono',monospace;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step strong{color:var(--text);}
+
+/* CTA link */
+.cta-link{display:block;text-align:center;padding:14px;background:rgba(127,255,0,0.07);border:1px solid rgba(127,255,0,0.25);border-radius:12px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:1px;color:var(--accent);text-decoration:none;transition:all 0.2s;margin-top:8px;}
+.cta-link:hover{background:rgba(127,255,0,0.14);}
+
+/* ipn note */
+.ipn-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center;margin-top:24px;line-height:1.8;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;}
+.ipn-note code{background:rgba(127,255,0,0.08);color:var(--accent);padding:2px 7px;border-radius:5px;font-size:10px;word-break:break-all;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <a href="/" class="nav-back">← Home</a>
+</nav>
+
+<main>
+
+  <!-- ── ACTIVATED STATE (shown once premium confirmed) ── -->
+  <div id="state-activated" style="display:none" class="activated">
+    <div class="status-card">
+      <span class="status-icon">🎉</span>
+      <div class="status-title">You're Premium!</div>
+      <p class="status-sub">Your Card Radar account is now fully upgraded. All Pro features are live.</p>
+      <div class="acct-badge" id="acct-badge" style="display:none">
+        <div class="pro-dot"></div>
+        <div class="acct-info">
+          <div class="acct-label">Premium Account</div>
+          <div class="acct-email" id="acct-email">—</div>
+          <div class="acct-num" id="acct-num">Account #—</div>
+          <div class="acct-num" id="acct-exp" style="display:none;margin-top:2px;"></div>
+        </div>
+        <div class="pro-chip">PRO</div>
+      </div>
+    </div>
+    <a href="/app" class="cta-link">Go to AI Grading →</a>
+    <a href="/inventory" class="cta-link" style="margin-top:10px;">Open My Inventory →</a>
+  </div>
+
+  <!-- ── WAITING STATE (shown while polling) ── -->
+  <div id="state-waiting" style="display:none">
+    <div class="status-card">
+      <div class="pulse-ring"><div class="pulse-inner">⏳</div></div>
+      <div class="status-title" style="color:var(--accent)">Activating Your Account</div>
+      <p class="status-sub">Your payment is being confirmed. This usually takes under a minute — hang tight.</p>
+    </div>
+  </div>
+
+  <!-- ── PAYMENT CONFIRMED (fresh arrival from PayPal) ── -->
+  <div id="state-confirmed">
+    <div class="status-card">
+      <span class="status-icon">✅</span>
+      <div class="status-title">Payment Confirmed</div>
+      <p class="status-sub">Thank you! Your payment went through. Enter your Card Radar account email below to activate Pro instantly.</p>
+    </div>
+
+    <div class="activate-card">
+      <div class="act-title">Activate Your Pro Account</div>
+      <div class="act-sub">Enter the email you use for Card Radar. If you paid with a different PayPal email, add the transaction ID too.</div>
+
+      <div class="act-field">
+        <label class="act-label" for="act-email">Card Radar Account Email</label>
+        <input class="act-input" type="email" id="act-email" placeholder="you@example.com" autocomplete="email">
+      </div>
+
+      <div class="act-field">
+        <label class="act-label" for="act-txn">
+          PayPal Transaction ID
+          <span class="act-optional" style="display:inline;margin-left:8px;font-size:9px;">(optional — only needed if emails differ)</span>
+        </label>
+        <input class="act-input" type="text" id="act-txn" placeholder="e.g. 8AB12345CD678901E">
+      </div>
+
+      <button class="act-btn" id="act-btn" onclick="activateAccount()">Activate Pro Access</button>
+      <div class="act-error" id="act-error"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;">What happens next</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div>We match your payment to your Card Radar account by email.</div></div>
+      <div class="step"><div class="step-num">2</div><div>Your account is instantly upgraded — no wait, no manual review.</div></div>
+      <div class="step"><div class="step-num">3</div><div><strong>AI Grading, Market Radar, and all Pro features are unlocked immediately.</strong></div></div>
+    </div>
+  </div>
+
+  <!-- ── NOT LOGGED IN ── -->
+  <div id="state-login" style="display:none">
+    <div class="status-card">
+      <span class="status-icon">✅</span>
+      <div class="status-title">Payment Confirmed</div>
+      <p class="status-sub">Sign in to your Card Radar account to complete activation, or enter your email below.</p>
+    </div>
+    <a href="/login?next=/payment/success" class="cta-link">Sign In to Activate →</a>
+  </div>
+
+  <p style="text-align:center;font-family:'DM Mono',monospace;font-size:11px;color:#404050;margin-top:32px;">
+    Powered by Card Radar &amp; PayPal — payments are secure and encrypted.
+  </p>
+
+</main>
+
+<script>
+let pollTimer = null;
+
+async function checkStatus(){
+  try{
+    const r = await fetch('/api/me');
+    const d = await r.json();
+    if(!d.logged_in){
+      showState('login');
+      return false;
+    }
+    if(d.is_premium){
+      showActivated(d);
+      return true;
+    }
+    // Pre-fill email
+    const emailEl = document.getElementById('act-email');
+    if(emailEl && !emailEl.value) emailEl.value = d.email || '';
+    return false;
+  }catch(e){ return false; }
+}
+
+function showState(state){
+  ['confirmed','waiting','activated','login'].forEach(s=>{
+    document.getElementById('state-'+s).style.display = s===state ? '' : 'none';
+  });
+}
+
+function showActivated(d){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  showState('activated');
+  if(d && d.email){
+    document.getElementById('acct-email').textContent = d.email;
+    document.getElementById('acct-num').textContent = 'Account #' + (d.account_number || '—');
+    const expEl = document.getElementById('acct-exp');
+    if(d.premium_expires_at){
+      const exp = new Date(d.premium_expires_at);
+      const fmt = exp.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+      expEl.textContent = 'Premium until ' + fmt;
+      expEl.style.display = '';
+    }
+    document.getElementById('acct-badge').style.display = 'flex';
+  }
+}
+
+async function activateAccount(){
+  const email = document.getElementById('act-email').value.trim();
+  const txn   = document.getElementById('act-txn').value.trim();
+  const btn   = document.getElementById('act-btn');
+  const errEl = document.getElementById('act-error');
+  if(!email){ errEl.textContent='Please enter your Card Radar email.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  btn.textContent='Activating…'; btn.disabled=true;
+  showState('waiting');
+  try{
+    const r = await fetch('/api/paypal/activate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, txn_id: txn})
+    });
+    const d = await r.json();
+    if(d.ok){
+      showActivated({email: d.email, account_number: d.account_number, is_premium:true});
+    } else {
+      showState('confirmed');
+      btn.textContent='Activate Pro Access'; btn.disabled=false;
+      errEl.textContent = d.error || 'Activation failed. Please try again.';
+      errEl.style.display='block';
+    }
+  }catch(e){
+    showState('confirmed');
+    btn.textContent='Activate Pro Access'; btn.disabled=false;
+    errEl.textContent='Network error. Please try again.';
+    errEl.style.display='block';
+  }
+}
+
+// Init
+(async()=>{
+  const alreadyPremium = await checkStatus();
+  if(!alreadyPremium){
+    // Poll every 6s for IPN-triggered upgrade
+    pollTimer = setInterval(async()=>{
+      const upgraded = await checkStatus();
+      if(upgraded) clearInterval(pollTimer);
+    }, 6000);
+    // Stop polling after 2 min
+    setTimeout(()=>{ if(pollTimer){ clearInterval(pollTimer); } }, 120000);
+  }
+})();
+</script>
+</body>
+</html>

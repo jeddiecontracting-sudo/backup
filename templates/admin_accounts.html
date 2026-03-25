@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Registry — Card Radar Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--text:#f0f0f8;--muted:#808090;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 32px;}
+h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:6px;}
+h1 span{color:var(--accent);}
+.sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:32px;letter-spacing:1px;}
+.stats{display:flex;gap:24px;margin-bottom:32px;flex-wrap:wrap;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 22px;}
+.stat-n{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent);}
+.stat-l{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+
+/* Membership manager panel */
+.mgmt-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 28px;margin-bottom:32px;}
+.mgmt-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;letter-spacing:0.5px;margin-bottom:20px;color:var(--accent);}
+.mgmt-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+.mgmt-field{display:flex;flex-direction:column;gap:5px;}
+.mgmt-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.mgmt-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:9px;font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;width:260px;}
+.mgmt-input:focus{border-color:var(--accent);}
+.mgmt-input.short{width:110px;}
+.mgmt-btn{padding:9px 20px;border-radius:9px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;border:none;transition:all 0.2s;}
+.mgmt-btn.set{background:rgba(127,255,0,0.12);border:1px solid rgba(127,255,0,0.3);color:var(--accent);}
+.mgmt-btn.set:hover{background:rgba(127,255,0,0.22);}
+.mgmt-btn.remove{background:rgba(255,71,71,0.08);border:1px solid rgba(255,71,71,0.25);color:#ff6b6b;}
+.mgmt-btn.remove:hover{background:rgba(255,71,71,0.16);}
+.mgmt-result{margin-top:14px;font-family:'DM Mono',monospace;font-size:12px;display:none;padding:10px 14px;border-radius:8px;}
+.mgmt-result.ok{background:rgba(71,255,178,0.07);border:1px solid rgba(71,255,178,0.2);color:#47ffb2;}
+.mgmt-result.err{background:rgba(255,71,71,0.07);border:1px solid rgba(255,71,71,0.2);color:#ff6b6b;}
+
+/* Quick action buttons */
+.qa-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:3px 9px;border-radius:6px;font-size:10px;cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.2s;white-space:nowrap;}
+.qa-btn.qa-pro:hover{border-color:var(--accent);color:var(--accent);}
+.qa-btn.qa-remove:hover{border-color:#ff6b6b;color:#ff6b6b;}
+
+.search-bar{margin-bottom:16px;}
+.search-bar input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;font-family:'Inter',sans-serif;font-size:13px;outline:none;width:300px;transition:border-color 0.2s;}
+.search-bar input:focus{border-color:var(--accent);}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+thead{background:var(--surface2);}
+th{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:12px 16px;text-align:left;}
+td{padding:11px 16px;border-top:1px solid var(--border);font-size:13px;vertical-align:middle;}
+tr:hover td{background:rgba(127,255,0,0.02);}
+.acct-num{font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:2px;}
+.badge{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:4px;font-weight:500;}
+.badge.pro{background:rgba(127,255,0,0.12);border:1px solid rgba(127,255,0,0.3);color:var(--accent);}
+.badge.free{background:rgba(128,128,144,0.08);border:1px solid rgba(128,128,144,0.2);color:var(--muted);}
+.badge.perm{background:rgba(71,255,178,0.1);border:1px solid rgba(71,255,178,0.3);color:#47ffb2;}
+.email{color:var(--muted);font-size:12px;}
+.name{font-weight:600;}
+.date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.expiry-ok{color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;}
+.expiry-warn{color:#ffa500;font-family:'DM Mono',monospace;font-size:11px;}
+.expiry-none{color:#363650;font-family:'DM Mono',monospace;font-size:11px;}
+.copy-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:6px;font-size:10px;cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+.collection-lnk{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.collection-lnk:hover{color:var(--accent);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 18px;font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);z-index:99;opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.err{border-color:#ff6b6b;color:#ff6b6b;}
+</style>
+</head>
+<body>
+<h1>Card Radar <span>Admin Panel</span></h1>
+<div class="sub">INTERNAL — DO NOT SHARE · {{ users|length }} REGISTERED USERS</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-n">{{ users|length }}</div>
+    <div class="stat-l">Total Users</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n">{{ users|selectattr('is_premium')|list|length }}</div>
+    <div class="stat-l">PRO Users</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n">{{ users|rejectattr('is_premium')|list|length }}</div>
+    <div class="stat-l">Free Users</div>
+  </div>
+</div>
+
+<!-- Membership Manager -->
+<div class="mgmt-panel">
+  <div class="mgmt-title">◈ Membership Manager</div>
+  <div class="mgmt-form">
+    <div class="mgmt-field">
+      <div class="mgmt-label">Email or Account Number</div>
+      <input class="mgmt-input" id="mgmt-target" type="text" placeholder="e.g. user@example.com or 123456789">
+    </div>
+    <div class="mgmt-field">
+      <div class="mgmt-label">Days (blank = 30)</div>
+      <input class="mgmt-input short" id="mgmt-days" type="number" placeholder="30" min="1" max="3650">
+    </div>
+    <button class="mgmt-btn set" onclick="mgmtSetPro()">⬡ Grant PRO</button>
+    <button class="mgmt-btn remove" onclick="mgmtRemovePro()">✕ Revoke PRO</button>
+  </div>
+  <div class="mgmt-result" id="mgmt-result"></div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="filter-input" placeholder="Filter by name, email, or account number…" oninput="filterRows()">
+</div>
+
+<table id="accounts-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Account Number</th>
+      <th>Name / Email</th>
+      <th>Tier</th>
+      <th>PRO Expires</th>
+      <th>Joined</th>
+      <th>Collection</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr data-search="{{ (u.name or '')|lower }} {{ u.email|lower }} {{ u.account_number or '' }}">
+      <td class="date">{{ loop.index }}</td>
+      <td>
+        <span class="acct-num">{{ u.account_number or '—' }}</span>
+        {% if u.account_number %}
+        <button class="copy-btn" onclick="copyText('{{ u.account_number }}')">copy</button>
+        {% endif %}
+      </td>
+      <td>
+        <div class="name">{{ u.name or '(no name)' }}</div>
+        <div class="email">{{ u.email }}</div>
+      </td>
+      <td>
+        {% set PERM_EMAILS = ['itssummoned@gmail.com', 'kylamajor@yahoo.com'] %}
+        {% if u.email in PERM_EMAILS %}
+        <span class="badge perm">FOREVER</span>
+        {% elif u.is_premium %}
+        <span class="badge pro">PRO</span>
+        {% else %}
+        <span class="badge free">FREE</span>
+        {% endif %}
+      </td>
+      <td>
+        {% set PERM_EMAILS = ['itssummoned@gmail.com', 'kylamajor@yahoo.com'] %}
+        {% if u.email in PERM_EMAILS %}
+        <span class="expiry-ok">∞ Forever</span>
+        {% elif u.premium_expires_at %}
+          {% set diff = (u.premium_expires_at - now).days %}
+          {% if diff <= 3 %}
+          <span class="expiry-warn">{{ u.premium_expires_at.strftime('%b %d, %Y') }} ({{ diff }}d left)</span>
+          {% else %}
+          <span class="expiry-ok">{{ u.premium_expires_at.strftime('%b %d, %Y') }}</span>
+          {% endif %}
+        {% else %}
+        <span class="expiry-none">—</span>
+        {% endif %}
+      </td>
+      <td class="date">{{ u.created_at.strftime('%b %d, %Y') if u.created_at else '—' }}</td>
+      <td>
+        {% if u.account_number %}
+        <a class="collection-lnk" href="/collection/{{ u.account_number }}" target="_blank">/{{ u.account_number }}</a>
+        {% else %}
+        <span style="color:#363650">—</span>
+        {% endif %}
+      </td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="qa-btn qa-pro" onclick="quickSetPro('{{ u.email }}')">+30d PRO</button>
+          {% if u.is_premium %}
+          <button class="qa-btn qa-remove" onclick="quickRemovePro('{{ u.email }}')">Revoke</button>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg, type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast '+(type==='err'?'err':'');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+function copyText(t){
+  navigator.clipboard.writeText(t).then(()=>showToast('Copied!'));
+}
+
+function filterRows(){
+  const q=document.getElementById('filter-input').value.toLowerCase();
+  document.querySelectorAll('#accounts-table tbody tr').forEach(tr=>{
+    tr.style.display=tr.dataset.search.includes(q)?'':'none';
+  });
+}
+
+async function callSetPremium(target, days, action){
+  const res=document.getElementById('mgmt-result');
+  res.style.display='none';
+  const body={action};
+  if(target.includes('@')) body.email=target;
+  else body.account_number=target;
+  if(days) body.days=parseInt(days);
+  try{
+    const r=await fetch('/cr-admin-set-premium',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const d=await r.json();
+    if(d.success){
+      res.className='mgmt-result ok';
+      res.textContent=d.message||'Done.';
+      res.style.display='block';
+      showToast(d.message||'Updated!','ok');
+      setTimeout(()=>location.reload(),1500);
+    } else {
+      res.className='mgmt-result err';
+      res.textContent=d.error||'Error.';
+      res.style.display='block';
+      showToast(d.error||'Error','err');
+    }
+  }catch(e){
+    res.className='mgmt-result err';
+    res.textContent='Network error.';
+    res.style.display='block';
+  }
+}
+
+function mgmtSetPro(){
+  const target=document.getElementById('mgmt-target').value.trim();
+  const days=document.getElementById('mgmt-days').value.trim();
+  if(!target){ showToast('Enter an email or account number','err'); return; }
+  callSetPremium(target, days||30, 'set');
+}
+
+function mgmtRemovePro(){
+  const target=document.getElementById('mgmt-target').value.trim();
+  if(!target){ showToast('Enter an email or account number','err'); return; }
+  if(!confirm('Revoke PRO for: '+target+'?')) return;
+  callSetPremium(target, 0, 'remove');
+}
+
+function quickSetPro(email){
+  document.getElementById('mgmt-target').value=email;
+  document.getElementById('mgmt-days').value='30';
+  callSetPremium(email, 30, 'set');
+}
+
+function quickRemovePro(email){
+  if(!confirm('Revoke PRO for: '+email+'?')) return;
+  document.getElementById('mgmt-target').value=email;
+  callSetPremium(email, 0, 'remove');
+}
+</script>
+</body>
+</html>

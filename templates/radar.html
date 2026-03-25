@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar — Card Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--surface:#10101c;--surface2:#18182a;--border:#24243a;--accent:#7fff00;--accent2:#ff6b35;--text:#f0f0f8;--muted:#808090;--success:#47ffb2;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(127,255,0,0.06) 0%,transparent 60%);pointer-events:none;}
+nav{padding:20px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(8,8,16,0.92);backdrop-filter:blur(20px);z-index:100;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;text-decoration:none;color:var(--text);}
+.logo span{color:var(--accent);}
+.nav-links{display:flex;align-items:center;gap:24px;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;transition:color 0.2s;font-family:'DM Mono',monospace;}
+.nav-links a:hover{color:var(--text);}
+.nav-active{color:var(--accent) !important;}
+.nav-premium-link{display:inline-flex;align-items:center;gap:5px;}
+.nav-premium-badge{font-size:9px;background:rgba(127,255,0,0.15);border:1px solid rgba(127,255,0,0.35);color:var(--accent);padding:1px 5px;border-radius:4px;letter-spacing:1px;font-family:'Syne',sans-serif;font-weight:700;}
+.nav-app{background:var(--accent);color:#080810;padding:10px 24px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;text-decoration:none;letter-spacing:1px;}
+.nav-ham{display:none;background:none;border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:20px;line-height:1;}
+.nav-right-grp{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.nav-logout-top{color:var(--muted);font-size:12px;text-decoration:none;transition:color 0.2s;white-space:nowrap;}
+.nav-logout-top:hover{color:var(--text);}
+
+main{max-width:1100px;margin:0 auto;padding:60px 40px 100px;position:relative;z-index:1;}
+
+.page-header{margin-bottom:48px;}
+.pro-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.25);border-radius:20px;padding:6px 16px;font-size:11px;letter-spacing:2px;color:var(--accent);margin-bottom:24px;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700;}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,6vw,60px);font-weight:700;letter-spacing:-1.5px;line-height:1.05;margin-bottom:14px;}
+h1 span{color:var(--accent);}
+.page-sub{font-size:15px;color:var(--muted);line-height:1.7;max-width:600px;margin-bottom:40px;}
+
+/* Search box */
+.search-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:32px;}
+.search-row{display:flex;gap:12px;flex-wrap:wrap;}
+.search-input{flex:2;min-width:200px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color 0.2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:#404055;}
+.set-input{flex:1;min-width:140px;}
+.search-btn{padding:14px 32px;background:var(--accent);color:#080810;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.search-btn:hover{background:#a0ff40;box-shadow:0 6px 24px rgba(127,255,0,0.25);}
+.search-btn:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
+
+/* Filters */
+.filter-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;}
+.filter-lbl{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.filter-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s;}
+.filter-chip:hover{border-color:var(--accent);color:var(--accent);}
+.filter-chip.active{background:rgba(127,255,0,0.1);border-color:var(--accent);color:var(--accent);}
+
+/* PSA checkbox */
+.psa-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:5px 14px;border-radius:20px;border:1px solid var(--border);transition:all 0.2s;}
+.psa-toggle:hover{border-color:rgba(255,107,53,0.5);}
+.psa-toggle.active{background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.5);}
+.psa-toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;width:13px;height:13px;border:1.5px solid var(--muted);border-radius:3px;background:transparent;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.psa-toggle.active input[type=checkbox]{background:var(--accent2);border-color:var(--accent2);}
+.psa-toggle input[type=checkbox]:checked::after{content:'✓';display:block;color:#fff;font-size:9px;line-height:1;margin-top:1px;margin-left:1px;}
+.psa-toggle span{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:color 0.2s;}
+.psa-toggle.active span{color:var(--accent2);}
+.psa-badge{font-size:9px;background:rgba(255,107,53,0.15);border:1px solid rgba(255,107,53,0.4);color:var(--accent2);padding:1px 5px;border-radius:3px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:1px;}
+
+/* Source badges */
+.source-tcg{background:rgba(71,255,178,0.1);border:1px solid rgba(71,255,178,0.25);color:var(--success);padding:3px 10px;border-radius:4px;font-size:10px;letter-spacing:1.5px;font-family:'Syne',sans-serif;font-weight:700;text-transform:uppercase;}
+.source-ebay{background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.25);color:var(--accent2);padding:3px 10px;border-radius:4px;font-size:10px;letter-spacing:1.5px;font-family:'Syne',sans-serif;font-weight:700;text-transform:uppercase;}
+.source-etbf{background:rgba(127,255,0,0.08);border:1px solid rgba(127,255,0,0.25);color:var(--accent);padding:3px 10px;border-radius:4px;font-size:10px;letter-spacing:1.5px;font-family:'Syne',sans-serif;font-weight:700;text-transform:uppercase;}
+
+/* Results */
+.results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.results-count{font-size:13px;color:var(--muted);}
+.results-count strong{color:var(--text);}
+.sort-select{padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;cursor:pointer;}
+
+.result-list{display:flex;flex-direction:column;gap:12px;}
+.result-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;display:grid;grid-template-columns:56px 1fr auto;gap:20px;align-items:center;transition:all 0.2s;text-decoration:none;color:inherit;}
+.result-item:hover{border-color:rgba(127,255,0,0.3);transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,0,0,0.3);}
+.result-rank{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--border);text-align:center;}
+.result-rank.top{color:var(--accent);}
+.result-thumb{width:40px;height:56px;object-fit:cover;border-radius:4px;margin-right:-8px;}
+.result-thumb-placeholder{width:40px;height:56px;background:var(--surface2);border-radius:4px;margin-right:-8px;}
+.result-info{min-width:0;}
+.result-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;}
+.result-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.result-cond{font-size:11px;color:var(--muted);}
+.result-right{text-align:right;flex-shrink:0;}
+.result-total{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.result-breakdown{font-size:11px;color:var(--muted);margin-top:3px;}
+.result-market{font-size:11px;color:var(--muted);margin-top:2px;}
+.buy-btn{display:inline-block;margin-top:10px;padding:7px 18px;background:var(--accent);color:#080810;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:all 0.2s;}
+.buy-btn:hover{background:#a0ff40;}
+
+/* Loading */
+.loading{display:none;text-align:center;padding:64px 20px;}
+.loading.on{display:block;}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 18px;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+
+/* Empty / error */
+.empty-state{text-align:center;padding:80px 20px;}
+.empty-icon{font-size:48px;margin-bottom:16px;}
+.empty-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px;}
+.empty-sub{color:var(--muted);font-size:13px;}
+
+/* eBay notice */
+.ebay-notice{background:rgba(255,107,53,0.06);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:14px 18px;font-size:12px;color:var(--muted);margin-bottom:20px;display:flex;gap:10px;align-items:flex-start;}
+.ebay-notice a{color:var(--accent2);text-decoration:none;}
+
+/* Pro gate */
+.pro-gate{background:var(--surface);border:1px solid rgba(127,255,0,0.15);border-radius:20px;padding:64px 40px;text-align:center;display:none;}
+.pro-gate.show{display:block;}
+.pro-gate h2{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-bottom:12px;}
+.pro-gate p{color:var(--muted);font-size:14px;line-height:1.7;max-width:420px;margin:0 auto 32px;}
+.pro-btn{background:var(--accent);color:#080810;padding:16px 40px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;letter-spacing:2px;text-decoration:none;text-transform:uppercase;display:inline-block;}
+
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@media(max-width:768px){
+  nav{padding:16px 20px;flex-wrap:wrap;}
+  .nav-ham{display:block;}
+  .nav-links{display:none;width:100%;flex-direction:column;gap:0;padding:8px 0;border-top:1px solid var(--border);margin-top:12px;order:3;}
+  .nav-links.open{display:flex;}
+  .nav-links a{padding:12px 4px;border-bottom:1px solid rgba(36,36,58,0.5);font-size:14px;}
+  main{padding:40px 20px 80px;}
+  h1{font-size:32px;}
+  .result-item{grid-template-columns:1fr auto;gap:14px;}
+  .result-rank{display:none;}
+  .result-total{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">Card <span>Radar</span></a>
+  <div class="nav-links" id="nav-radar">
+    <a href="/app" class="nav-premium-link">AI Grading <span class="nav-premium-badge">PRO</span></a>
+    <a href="/radar" class="nav-active nav-premium-link">Market Radar <span class="nav-premium-badge">PRO</span></a>
+    <a href="/marketplace" class="nav-premium-link">Marketplace <span class="nav-premium-badge">PRO</span></a>
+    <a href="/app">Listing Generator</a>
+    <a href="/price-check">Price Check</a>
+    <a href="/inventory">My Inventory</a>
+  </div>
+  <div class="nav-right-grp">
+    <a href="/auth/logout" class="nav-logout-top">Log Out</a>
+    <button class="nav-ham" onclick="document.getElementById('nav-radar').classList.toggle('open')">&#9776;</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div class="pro-chip"><div class="chip-dot"></div>Pro Feature</div>
+    <h1>Market <span>Radar</span></h1>
+    <p class="page-sub">Search across TCGPlayer, Enter the Battlefield, and eBay to find the lowest price for any Pokémon card. All prices shown in USD.</p>
+  </div>
+
+  <!-- Pro gate (shown if not premium) -->
+  <div class="pro-gate" id="pro-gate">
+    <div class="pro-chip"><div class="chip-dot"></div>Premium Only</div>
+    <h2>Upgrade to use Radar</h2>
+    <p>Radar scans live market prices across TCGPlayer, eBay, and other sources to find you the absolute best deal. Available for Pro members.</p>
+    <a href="/pricing" class="pro-btn">Upgrade to Pro — $4.99 USD/mo</a>
+  </div>
+
+  <!-- Search UI -->
+  <div id="radar-ui" style="display:none">
+    <div class="search-wrap">
+      <div class="search-row">
+        <input class="search-input" id="q-input" type="text" placeholder="e.g. Charizard RC5/RC32 or Charizard 109/094" autocomplete="off" onkeydown="if(event.key==='Enter')runSearch()">
+        <input class="search-input set-input" id="set-input" type="text" placeholder="Set name (optional)" autocomplete="off" onkeydown="if(event.key==='Enter')runSearch()">
+        <button class="search-btn" id="search-btn" onclick="runSearch()">Scan Markets</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-lbl">Sort by:</span>
+        <button class="filter-chip active" id="f-lowest" onclick="setSort('lowest',this)">Low to High</button>
+        <button class="filter-chip" id="f-highest" onclick="setSort('highest',this)">High to Low</button>
+        <button class="filter-chip" id="f-market" onclick="setSort('market',this)">Market Value</button>
+        <span class="filter-lbl" style="margin-left:12px">Source:</span>
+        <button class="filter-chip active" id="f-all" onclick="setSource('all',this)">All</button>
+        <button class="filter-chip" id="f-tcg" onclick="setSource('tcg',this)">TCGPlayer</button>
+        <button class="filter-chip" id="f-etbf" onclick="setSource('etbf',this)">ETBF</button>
+        <button class="filter-chip" id="f-ebay" onclick="setSource('ebay',this)">eBay</button>
+      </div>
+      <div class="filter-row" style="margin-top:10px;">
+        <span class="filter-lbl">Condition:</span>
+        <button class="filter-chip active" id="fc-any" onclick="setConditionFilter('',this)">Any</button>
+        <button class="filter-chip" id="fc-nm" onclick="setConditionFilter('Near Mint',this)">Near Mint</button>
+        <button class="filter-chip" id="fc-lp" onclick="setConditionFilter('Lightly Played',this)">Lightly Played</button>
+        <button class="filter-chip" id="fc-mp" onclick="setConditionFilter('Moderately Played',this)">Moderately Played</button>
+        <button class="filter-chip" id="fc-hp" onclick="setConditionFilter('Heavily Played',this)">Heavily Played</button>
+        <span class="filter-lbl" style="margin-left:12px">eBay Slabs:</span>
+        <label class="psa-toggle" id="psa-toggle" onclick="togglePsa()">
+          <input type="checkbox" id="psa-cb">
+          <span>PSA</span>
+          <span class="psa-badge">GRADED</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Scanning markets...</div>
+    </div>
+
+    <div id="results-wrap" style="display:none">
+      <div class="results-header">
+        <div class="results-count" id="results-count"></div>
+      </div>
+      <div class="result-list" id="result-list"></div>
+    </div>
+
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="empty-icon">◎</div>
+      <div class="empty-title">No results found</div>
+      <div class="empty-sub">Try a different card name or remove the set filter.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+let allResults = [];
+let currentSort = 'lowest';
+let currentSource = 'all';
+let currentCondition = '';
+let psaMode = false;
+let isPremium = false;
+
+function setConditionFilter(cond, el) {
+  currentCondition = cond;
+  document.querySelectorAll('#fc-any,#fc-nm,#fc-lp,#fc-mp,#fc-hp').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (allResults.length > 0) runSearch();
+}
+
+function togglePsa() {
+  psaMode = !psaMode;
+  const cb = document.getElementById('psa-cb');
+  const lbl = document.getElementById('psa-toggle');
+  cb.checked = psaMode;
+  lbl.classList.toggle('active', psaMode);
+  if (allResults.length > 0) runSearch();
+}
+
+(async () => {
+  try {
+    const r = await fetch('/api/me');
+    const u = await r.json();
+    isPremium = u.is_premium;
+    if (isPremium) {
+      document.getElementById('radar-ui').style.display = 'block';
+    } else {
+      document.getElementById('pro-gate').classList.add('show');
+    }
+  } catch(e) {
+    document.getElementById('pro-gate').classList.add('show');
+  }
+})();
+
+async function runSearch() {
+  const q = document.getElementById('q-input').value.trim();
+  const set = document.getElementById('set-input').value.trim();
+  if (!q) { document.getElementById('q-input').focus(); return; }
+  const btn = document.getElementById('search-btn');
+  btn.disabled = true;
+  document.getElementById('loading').classList.add('on');
+  document.getElementById('results-wrap').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+  try {
+    const params = new URLSearchParams({q});
+    if (set) params.append('set', set);
+    if (currentCondition && !psaMode) params.append('condition', currentCondition);
+    if (psaMode) params.append('psa', '1');
+    const res = await fetch('/api/radar?' + params);
+    const data = await res.json();
+    if (data.error) { showEmpty(); return; }
+    allResults = data.results || [];
+    renderResults();
+  } catch(e) { showEmpty(); }
+  document.getElementById('loading').classList.remove('on');
+  btn.disabled = false;
+}
+
+function setSort(s, el) {
+  currentSort = s;
+  document.querySelectorAll('#f-lowest,#f-highest,#f-market').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderResults();
+}
+function setSource(s, el) {
+  currentSource = s;
+  document.querySelectorAll('#f-all,#f-tcg,#f-etbf,#f-ebay').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderResults();
+}
+
+function usd(n){ return '$' + Number(n).toFixed(2) + ' USD'; }
+
+function renderResults() {
+  let filtered = allResults;
+  if (currentSource === 'tcg')  filtered = filtered.filter(r => r.source === 'TCGPlayer');
+  if (currentSource === 'ebay') filtered = filtered.filter(r => r.source === 'eBay');
+  if (currentSource === 'etbf') filtered = filtered.filter(r => r.source === 'ETBF');
+  if (currentSort === 'highest') {
+    filtered = [...filtered].sort((a,b) => b.total - a.total);
+  } else if (currentSort === 'market') {
+    filtered = [...filtered].sort((a,b) => (b.market||0) - (a.market||0));
+  } else {
+    filtered = [...filtered].sort((a,b) => a.total - b.total);
+  }
+  if (!filtered.length) { showEmpty(); return; }
+  document.getElementById('results-wrap').style.display = 'block';
+  document.getElementById('empty-state').style.display = 'none';
+  const sortLabel = currentSort === 'highest' ? 'highest price' : currentSort === 'market' ? 'market value' : 'lowest price';
+  const psaTag = psaMode ? ' · <span style="color:var(--accent2);font-size:11px;">PSA slabs only</span>' : '';
+  // count per source
+  const nEbay = filtered.filter(r=>r.source==='eBay').length;
+  const nTcg  = filtered.filter(r=>r.source==='TCGPlayer').length;
+  const nEtbf = filtered.filter(r=>r.source==='ETBF').length;
+  const srcBreakdown = [
+    nEbay ? `${nEbay} eBay` : '',
+    nTcg  ? `${nTcg} TCGPlayer` : '',
+    nEtbf ? `${nEtbf} ETBF` : '',
+  ].filter(Boolean).join(' · ');
+  document.getElementById('results-count').innerHTML =
+    `<strong>${filtered.length}</strong> listings found — sorted by ${sortLabel} · All prices in USD${psaTag}`
+    + (srcBreakdown ? `<span style="color:var(--muted);margin-left:10px;font-size:11px;">(${srcBreakdown})</span>` : '');
+  const list = document.getElementById('result-list');
+  list.innerHTML = '';
+  filtered.forEach((r, i) => {
+    const rank = i + 1;
+    const srcBadge = r.source === 'TCGPlayer'
+      ? `<span class="source-tcg">TCGPlayer</span>`
+      : r.source === 'ETBF'
+        ? `<span class="source-etbf">ETBF</span>`
+        : `<span class="source-ebay">eBay</span>`;
+    const shipping = r.shipping > 0
+      ? `+$${Number(r.shipping).toFixed(2)} USD shipping`
+      : 'Free shipping';
+    const market = r.market
+      ? `<div class="result-market">Market: $${Number(r.market).toFixed(2)} USD</div>`
+      : '';
+    const img = r.image
+      ? `<img class="result-thumb" src="${r.image}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : `<div class="result-thumb-placeholder"></div>`;
+    list.innerHTML += `
+      <a class="result-item" href="${r.url || '#'}" target="_blank" rel="noopener">
+        <div class="result-rank ${rank<=3?'top':''}">${rank<=3?'#'+rank:rank}</div>
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+          ${img}
+          <div class="result-info">
+            <div class="result-title">${esc(r.title)}</div>
+            <div class="result-meta">
+              ${srcBadge}
+              <span class="result-cond">${esc(r.condition||'')}</span>
+            </div>
+            ${market}
+          </div>
+        </div>
+        <div class="result-right">
+          <div class="result-total">$${Number(r.total).toFixed(2)}</div>
+          <div class="result-breakdown" style="color:var(--muted);font-size:10px;letter-spacing:1px;margin-top:2px;">USD</div>
+          <div class="result-breakdown">${shipping}</div>
+          <a class="buy-btn" href="${r.url || '#'}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy Now</a>
+        </div>
+      </a>`;
+  });
+}
+
+function showEmpty() {
+  document.getElementById('results-wrap').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'block';
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>
